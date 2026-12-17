@@ -101,3 +101,15 @@ def test_per_tenant_manifest_groups_by_person(synthetic_root):
     man = build_manifest(apt, synthetic_root, prof)
     assert [p.name for p in man.items["schufa_tenant1"].paths] == ["SCHUFA_Erika.pdf"]
     assert [p.name for p in man.items["schufa_tenant2"].paths] == ["SCHUFA_Max.pdf"]
+
+
+def test_hidden_files_are_never_documents(synthetic_root):
+    """.gitkeep / .DS_Store in a document folder are silently skipped."""
+    hdir = synthetic_root / "documents" / "haustier"
+    hdir.mkdir(parents=True, exist_ok=True)
+    (hdir / ".gitkeep").write_text("")
+    (hdir / ".DS_Store").write_bytes(b"\0")
+    r = DocumentResolver(synthetic_root)
+    item = r.resolve_glob("haustier_nachweise", ["*"], allow_images=True,
+                          subdir="documents/haustier", expect_min=0)
+    assert item.paths == [] and item.warnings == []

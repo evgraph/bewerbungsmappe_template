@@ -3,14 +3,6 @@
 # only; everything personal lives in my/ (or an external data root).
 # ─────────────────────────────────────────────────────────────────────────
 
-# my/ — your profile, documents, forms, applications, output. Only its
-# READMEs are tracked so the layout is documented in a fresh clone.
-/my/*
-!/my/README.md
-!/my/forms/
-/my/forms/*
-!/my/forms/README.md
-
 # Safety nets, should personal files end up anywhere else in the repo
 profile.yaml
 **/profile.yaml
@@ -20,9 +12,6 @@ profile.yaml
 apartment.yaml
 **/apartment.yaml
 !*apartment.example.yaml
-**/_originals/
-**/documents/
-!tool/**
 
 # Generated application packages
 *.Bewerbungsmappe.pdf
@@ -73,3 +62,12 @@ venv/
 .idea/
 .vscode/
 .DS_Store
+
+# ── my/ — your profile, documents, forms, applications ──
+# Everything inside is ignored; only the folder skeleton (.gitkeep) and the
+# READMEs are tracked, so a fresh clone shows the layout. Kept LAST so it wins.
+/my/**
+!/my/**/
+!/my/**/.gitkeep
+!/my/README.md
+!/my/forms/README.md

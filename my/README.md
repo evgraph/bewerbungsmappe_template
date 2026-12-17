@@ -1,7 +1,9 @@
 # my/ — your part of the repo
 
 Everything in here is yours and **never committed** (see `.gitignore`).
-Create the layout with `bewerbungsmappe init --tenant <name> [--tenant <name>]`.
+The folders are already here (empty, kept by `.gitkeep`). Run
+`bewerbungsmappe init --tenant <name> [--tenant <name>]` once to add the
+per-person payslip folders and the starter `profile.yaml` / `redaction.yaml`.
 
 ```
 my/

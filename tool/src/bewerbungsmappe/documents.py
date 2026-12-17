@@ -260,6 +260,8 @@ class DocumentResolver:
             p
             for p in root.rglob("*")
             if p.is_file() and rx.match(p.name)
+            # hidden files (.gitkeep, .DS_Store) are never documents
+            and not p.name.startswith(".")
             # never select from an "originals DO NOT SEND"-style / archive folder
             and "do not send" not in str(p.parent).lower()
             and "/archive/" not in (str(p.parent).lower() + "/")
