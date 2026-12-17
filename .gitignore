@@ -1,34 +1,30 @@
 # ─────────────────────────────────────────────────────────────────────────
-# Personal data MUST NEVER be committed. The repo holds code + synthetic data
-# only. The real data root lives on the NAS / outside the repo entirely.
+# Personal data MUST NEVER be committed. tool/ holds code + synthetic data
+# only; everything personal lives in my/ (or an external data root).
 # ─────────────────────────────────────────────────────────────────────────
 
-# Any local data root accidentally placed inside the repo
-/data/
-/nas/
-/ApartmentApplications/
-/rent_docs*/
-/profile/
-/applications/
-# Real profiles anywhere (examples are explicitly allowed below)
+# my/ — your profile, documents, forms, applications, output. Only its
+# READMEs are tracked so the layout is documented in a fresh clone.
+/my/*
+!/my/README.md
+!/my/forms/
+/my/forms/*
+!/my/forms/README.md
+
+# Safety nets, should personal files end up anywhere else in the repo
 profile.yaml
 **/profile.yaml
 !*profile.example.yaml
-
-# Redaction config records where personal numbers sit on real scans
 **/redaction.yaml
-!config/redaction.example.yaml
-
-# Private, non-synthetic configuration (real profile / apartments)
-/config/*.yaml
-!/config/*.example.yaml
-
-# Built landlord templates are copies of third-party forms — rebuilt locally
-# from forms/<id>.fields.yaml + the landlord's original PDF.
-/templates/selbstauskunft/*.pdf
+!tool/examples/redaction.example.yaml
+apartment.yaml
+**/apartment.yaml
+!*apartment.example.yaml
+**/_originals/
+**/documents/
+!tool/**
 
 # Generated application packages
-/output/
 *.Bewerbungsmappe.pdf
 Bewerbungsmappe*.pdf
 

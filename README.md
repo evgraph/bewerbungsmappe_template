@@ -1,145 +1,109 @@
 # Bewerbungsmappe Generator
 
-A local, offline CLI that assembles a complete German apartment rental
-application (*Bewerbungsmappe*) for two tenants into **one ordered PDF**.
+A local, offline tool that assembles a complete German apartment rental
+application (*Bewerbungsmappe*) for one or two tenants into **one ordered PDF**:
+Selbstauskunft, SCHUFA, payslips, ID copies, Mietschuldenfreiheit, … filled and
+checked from your own data.
 
-It generates a personalized *Begleitschreiben*, deterministically fills the
-*Mieterselbstauskunft* from a reviewed field mapping, discovers the required
-source documents (SCHUFA, payslips, tenancy certificate, ID copies, …),
-validates everything, and merges it all in a configurable order.
+**Nothing leaves your machine.** No cloud, no external APIs, no telemetry.
 
-**Nothing leaves your machine.** No cloud, no external APIs, no telemetry. Your
-personal documents stay on your NAS / local disk and are never committed to git
-or uploaded anywhere.
+---
+
+## Two parts: yours and the tool's
+
+```
+bewerbungsmappe/
+├── my/        ← YOURS. Profile, documents, forms, applications, output.
+│              Gitignored — never committed. See my/README.md.
+├── tool/      ← THE TOOL. Code, scripts, tests, built-in templates, examples.
+│              Don't edit; `git pull` updates it.
+├── .claude/skills/   workflows for Claude (new application, landlord form, redaction)
+├── pyproject.toml
+└── README.md
+```
+
+```
+my/
+├── profile.yaml                      every personal fact, once
+├── documents/
+│   ├── _originals/<category>/        unredacted originals (never sent)
+│   ├── passports/ schufa/ payslips/<name>/ mietschuldenfreiheit/
+│   │   anmeldung/ work_contract/ haustier/     redacted copies
+│   └── redaction.yaml
+├── forms/                            selbstauskunft.pdf (ImmoScout24) + landlord forms you add
+├── applications/<date>_<street>/apartment.yaml
+└── output/<application_id>/          generated PDFs
+```
+
+`my/` is the default data folder. To keep it elsewhere (e.g. an encrypted
+disk), move it and set `BEWERBUNGSMAPPE_DATA_ROOT`, `data_root:` in
+`~/.config/bewerbungsmappe/settings.yaml`, or pass `--data-root`.
 
 ---
 
 ## How it works
 
 ```
-profile.yaml  ─┐
-apartment.yaml ─┼─►  validate  ─►  errors / warnings (nothing generated)
-source docs   ─┘         │
-                         └──►  create  ─►  Begleitschreiben (generated)
-                                          Selbstauskunft (re-filled)
-                                          + SCHUFA, payslips, …   ─►  Bewerbungsmappe.pdf
+my/profile.yaml ──────────────┐
+my/applications/…/apartment.yaml ─┼─►  validate  ─►  errors / warnings (nothing generated)
+my/documents/…  ──────────────┘         │
+                                        └──►  create  ─►  my/output/<id>/Bewerbungsmappe.pdf
 ```
 
-- **One source of truth.** Every personal fact lives once, in `profile.yaml`.
-  Apartment-specific facts live in each `apartment.yaml`. Nothing is duplicated.
-- **Deterministic Selbstauskunft.** The form is filled from
-  `templates/selbstauskunft/immoscout24_v1.mapping.yaml`, a reviewed, explicit
-  field-by-field mapping. Unknown values are left **blank** — never silently set
-  to "Nein", 0, or "".
-- **Nothing is invented.** The letter states only verified profile data and the
-  apartment facts you write in the config.
+- **One source of truth.** Every personal fact lives once, in `my/profile.yaml`.
+  Apartment facts live in each `apartment.yaml`. Nothing is duplicated.
+- **Deterministic forms.** Each Selbstauskunft is filled from a reviewed,
+  field-by-field mapping. Unknown values stay **blank** — never "Nein", 0 or "".
+- **Nothing is invented.** The cover letter states only profile data and the
+  apartment facts you wrote down.
 
 ---
 
-## Installation
+## Setup
 
-Requires Python 3.11+ on macOS.
+Requires Python 3.11+ (macOS or Linux; Windows via WSL).
 
 ```bash
+git clone https://github.com/evgraph/bewerbungsmappe_template.git bewerbungsmappe
 cd bewerbungsmappe
 python3 -m venv .venv
 .venv/bin/python -m pip install -e ".[dev]"
+.venv/bin/python -m pytest -q                       # sanity check
+
+.venv/bin/bewerbungsmappe init --tenant erika --tenant max   # creates my/
 ```
 
-`WeasyPrint` (nicer letter typography) is **optional** — if it or its system
-libraries (pango/cairo) are missing, the Begleitschreiben falls back to a
-plainer built-in renderer. To enable it:
+Then:
 
-```bash
-.venv/bin/python -m pip install -e ".[pdf]"
-# and the system libs, e.g.:  brew install pango
-```
+1. **Profile** — fill in `my/profile.yaml` (started from
+   `tool/examples/profile.example.yaml`; replace every value).
+2. **Documents** — put originals into `my/documents/_originals/<category>/`
+   (`Passport_<Name>.pdf`, `SCHUFA_<Name>.pdf`, `payslips/<name>/Payslip_YYYY-MM-DD.pdf`,
+   `Meldebescheinigung_<Name>.pdf`, `Arbeitsvertrag_<Name>.pdf`,
+   `*Mietschuldenfreiheit*.pdf`), adjust `my/documents/redaction.yaml`, then
+   `.venv/bin/python tool/scripts/redact_profile.py`.
+3. **Default Selbstauskunft** — download ImmoScout24's free form from the
+   [Mieterselbstauskunft page](https://www.immobilienscout24.de/wissen/mieten/mieterselbstauskunft.html)
+   ("Vorlage Mieterselbstauskunft"), save it as `my/forms/selbstauskunft.pdf`, and
+   run `.venv/bin/bewerbungsmappe inspect-template`. `✓ mapping matches template`
+   → ready. Drift → ImmoScout changed the form; onboard it like a landlord form.
 
----
-
-## The default Selbstauskunft (ImmoScout24)
-
-The repo ships the field mapping for ImmoScout24's free *Mieterselbstauskunft*
-(`templates/selbstauskunft/immoscout24_v1.mapping.yaml`), not the PDF itself.
-Download the form from ImmoScout24's
-[Mieterselbstauskunft page](https://www.immobilienscout24.de/wissen/mieten/mieterselbstauskunft.html)
-("Vorlage Mieterselbstauskunft") and save it as
-`<data_root>/templates/selbstauskunft.pdf`. Then check it matches the mapping:
-
-```bash
-bewerbungsmappe inspect-template <data_root>/templates/selbstauskunft.pdf
-```
-
-`✓ mapping matches template` → ready. If ImmoScout has changed the form (drift
-reported), onboard the new version like any landlord form
-(`scripts/fill_external_form.py fields …`, skill *add-landlord-form*).
-
-## Configure the data root
-
-The folder holding your personal documents (e.g. the NAS mount) is **not**
-hard-coded. Set it once:
-
-```bash
-export BEWERBUNGSMAPPE_DATA_ROOT="/Volumes/NAS/ApartmentApplications"
-```
-
-…or create `~/.config/bewerbungsmappe/settings.yaml`:
-
-```yaml
-data_root: /Volumes/NAS/ApartmentApplications
-```
-
-You can also override per-run with `--data-root <path>`.
-
-### Expected data-root layout
-
-```
-<data_root>/
-  profile/
-    profile.yaml                 # the authoritative profile (NEVER committed)
-    passports/         *_ID.pdf, *_ID.jpg, passport_*.pdf  (.jpg auto-converted)
-    schufa/            SCHUFA_*.pdf
-    payslips/
-      erika/       Payslip_YYYY-MM-DD.pdf   (or one multi-month file)
-      max/          Payslip_YYYY-MM-DD.pdf
-    mietschuldenfreiheit/  *mietschuldenfrei*.pdf
-  templates/
-    selbstauskunft.pdf           # the blank Selbstauskunft form
-  applications/
-    2026-10-28_musterallee-10/       apartment.yaml   (<id> = date_slug)
-    ...
-  output/
-    <application-id>/  Bewerbungsmappe.pdf      (generated here)
-```
-
-Each tenant's payslip folder name is set by `payslip_dir:` in their profile
-entry (e.g. `erika` / `max`), and the number of recent monthly payslips
-required for that tenant by `payslip_count:` — so a tenant who recently started
-a job can require fewer (e.g. 1) without weakening the rule for the other.
-
-Copy `config/profile.example.yaml` → `<data_root>/profile/profile.yaml` and
-`config/apartment.example.yaml` → `<data_root>/applications/<id>/apartment.yaml`,
-then fill in your real values. The examples contain **synthetic data only**.
+`WeasyPrint` (nicer cover-letter typography) is optional:
+`pip install -e ".[pdf]"` plus system pango (`brew install pango`).
 
 ---
 
 ## Usage
 
 ```bash
-# 1. Check everything before generating (no output produced)
-bewerbungsmappe validate <data_root>/applications/<id>/apartment.yaml
+B=.venv/bin/bewerbungsmappe
+A=my/applications/2026-12-01_musterallee-10/apartment.yaml   # from tool/examples/apartment.example.yaml
 
-# 2. See which documents were found / are missing / are ambiguous
-bewerbungsmappe list-documents <data_root>/applications/<id>/apartment.yaml
-
-# 3. Generate the package (only if validation passes)
-bewerbungsmappe create <data_root>/applications/<id>/apartment.yaml
-
-# Re-generate over an existing package (explicit opt-in)
-bewerbungsmappe create .../apartment.yaml --overwrite
-
-# Inspect a Selbstauskunft template and diff it against the mapping
-bewerbungsmappe inspect-template <path-to-form.pdf>
+$B validate "$A"          # check everything, generate nothing
+$B list-documents "$A"    # found / missing / ambiguous documents
+$B create "$A"            # → my/output/<application_id>/…pdf
+$B create "$A" --overwrite
+$B inspect-template [my/forms/<form>.pdf] [--mapping …]
 ```
 
 **Exit codes:** `0` success · `1` validation/assembly error · `2` config/usage
@@ -185,27 +149,25 @@ Ambiguity is never resolved silently.
   and verifies; an existing package is never overwritten without `--overwrite`.
 - Error messages name the missing field/document without printing its value.
 - Files under an `originals DO NOT SEND`-style folder are never selected.
-- `profile/` holds the **redacted** copies used by default (passport/ID numbers, CAN, residence-permit serial, Steuer-ID, SV-Nr. and IBANs removed). Unredacted originals live in `profile/_originals/` (same sub-paths); any folder whose name contains "original" is never selected. Build the redacted copies with `scripts/redact_profile.py` (see below).
+- `my/documents/` holds the **redacted** copies packages are built from (ID numbers, CAN, residence-permit serial, Steuer-ID, SV-Nr. and IBANs removed). Unredacted originals live in `my/documents/_originals/` (same sub-paths); any folder whose name contains "original" is never selected. Only `my/documents/` is searched — never `applications/`, `forms/` or `output/`.
 
-**Your responsibility:** NAS access controls, encryption, and backups. A local
-tool does not secure the NAS itself. See `docs/architecture.md`.
+**Your responsibility:** disk encryption and backups of `my/`. See
+`tool/docs/architecture.md`.
 
 ---
 
-## Helper scripts
+## Helper scripts (`tool/scripts/`)
 
 | Script | Purpose |
 |---|---|
-| `scripts/measure_form.py <form.pdf> [--png DIR]` | Coordinates of labels, underlines, ☐ boxes and table cells in a flat form (+ grid PNGs). |
-| `scripts/build_form_template.py forms/<id>.fields.yaml <form.pdf> [--preview DIR] [--check-mapping]` | Stamp widgets onto a flat landlord form from its field spec → `templates/selbstauskunft/<id>.pdf`. |
-| `scripts/fill_external_form.py fields\|fill …` | Landlord's own *fillable* form: list fields + skeleton mapping, then fill from the profile. |
-| `scripts/redact_profile.py <_originals> <profile>` | Redacted copies of the profile documents, driven by `redaction.yaml` (see `config/redaction.example.yaml`), always re-verified. |
-| `scripts/check_package.py <package.pdf> [--profile …] [--png DIR]` | Final check before sending: readable IBAN / Steuer-ID / SV-Nr., duplicate pages, size, contact sheets. |
+| `measure_form.py <form.pdf> [--png DIR]` | Coordinates of labels, underlines, ☐ boxes and table cells in a flat form (+ grid PNGs). |
+| `build_form_template.py my/forms/<id>.fields.yaml <form.pdf> [--preview DIR] [--check-mapping]` | Stamp widgets onto a flat landlord form → `my/forms/<id>.pdf`. |
+| `fill_external_form.py fields\|fill …` | Landlord's own *fillable* form: list fields + skeleton mapping (`--id <id>` → `my/forms/<id>.mapping.yaml`), then fill from the profile. |
+| `redact_profile.py` | `my/documents/_originals/` → redacted `my/documents/`, driven by `my/documents/redaction.yaml`, always re-verified. |
+| `check_package.py <package.pdf> [--png DIR]` | Final check before sending: readable IBAN / Steuer-ID / SV-Nr., duplicate pages, size, contact sheets. |
 
-Landlord forms are added **on demand** (skill *add-landlord-form*): a field spec
-in `forms/<id>.fields.yaml` plus a mapping in `templates/selbstauskunft/`. The
-built template PDF is a copy of the landlord's form, so it stays local
-(gitignored) and is rebuilt from the spec + the landlord's original.
+Landlord forms are added **on demand** (skill *add-landlord-form*) into
+`my/forms/`; use one with `selbstauskunft_template: "<id>"` in an apartment.yaml.
 
 ## Claude skills
 
@@ -215,13 +177,13 @@ Cowork pick them up automatically in this repo):
 - **new-flat-application** — listing → `apartment.yaml` → validate → create →
   review → `check_package` → log.
 - **add-landlord-form** — support a new landlord form (flat or fillable).
-- **redact-documents** — refresh and verify the redacted profile documents.
+- **redact-documents** — refresh and verify the redacted documents.
 
 ## Development
 
 ```bash
 .venv/bin/python -m pytest        # synthetic fixtures only
-.venv/bin/ruff check src tests
+.venv/bin/ruff check tool
 ```
 
 No real passports, SCHUFA, or payslips are ever used as fixtures. The tests
@@ -231,11 +193,11 @@ build a synthetic data root (including a synthetic fillable form) on a tmp path.
 
 | Symptom | Cause / fix |
 |---|---|
-| `No data root configured` | Set `BEWERBUNGSMAPPE_DATA_ROOT` or `--data-root`. |
-| `Selbstauskunft template not found` | Put the blank form at `<data_root>/templates/selbstauskunft.pdf` or anywhere matching `*selbstauskunft*.pdf`. |
+| `No data folder found` | Run `bewerbungsmappe init`, or set `BEWERBUNGSMAPPE_DATA_ROOT` / `--data-root`. |
+| `Selbstauskunft template not found` | Put the blank ImmoScout24 form at `my/forms/selbstauskunft.pdf`. |
 | `Selbstauskunft template changed …` | The form's fields differ from the mapping. Run `inspect-template` and review `immoscout24_v1.mapping.yaml` before trusting output. |
 | `only N distinct monthly payslip period(s)` | Name payslips `Payslip_YYYY-MM-DD.pdf`, one per month. |
 | `Output already exists` | Re-run with `--overwrite`. |
 | Letter looks plain | WeasyPrint not installed; see Installation. |
 
-See `docs/` for architecture and the full Selbstauskunft field specification.
+See `tool/docs/` for architecture and the full Selbstauskunft field specification.

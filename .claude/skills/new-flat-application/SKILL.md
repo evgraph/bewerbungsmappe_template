@@ -6,7 +6,7 @@ description: Turn a flat listing (exposé PDF, portal link or landlord e-mail) i
 # New flat application
 
 Goal: one ordered, verified PDF for one flat, built only from stated facts.
-Personal facts live once in `<data_root>/profile/profile.yaml`; this skill only
+Personal facts live once in `my/profile.yaml`; this skill only
 ever writes **apartment** facts.
 
 ## Ground rules (from the project — do not bend)
@@ -20,23 +20,21 @@ ever writes **apartment** facts.
   chat or logs. Talk about fields by name.
 - **Don't open personal PDFs/scans visually** (passports, payslips, SCHUFA) unless
   she asks. Blank landlord forms and exposés are fine to look at.
-- Work on her computer (device shell) in the data root; don't stage personal
-  files into the cloud workspace.
+- Work on the user's computer, in `my/`; don't upload personal files anywhere.
 
 ## Setup
 
 ```bash
-cd <repo>                                   # this repository
-export BEWERBUNGSMAPPE_DATA_ROOT=<data_root> # folder with profile/, applications/, output/
-BM=".venv/bin/bewerbungsmappe"              # or `bewerbungsmappe` if installed
+cd <repo>                          # this repository; your data is in my/ (see my/README.md)
+BM=".venv/bin/bewerbungsmappe"     # or `bewerbungsmappe` if installed
 ```
 
 ## Steps
 
-1. **Folder.** `applications/<YYYY-MM-DD>_<street-slug>/` (date = today, slug like
+1. **Folder.** `my/applications/<YYYY-MM-DD>_<street-slug>/` (date = today, slug like
    `musterallee-10`). Save the exposé / form PDFs from the landlord there.
 
-2. **apartment.yaml.** Start from `config/apartment.example.yaml`. Header comment
+2. **apartment.yaml.** Start from `tool/examples/apartment.example.yaml`. Header comment
    records the source: portal + listing ID, landlord/agent + contact, viewing
    date/time, where to send the documents, anything said about the form.
    Fill only stated keys: `application_id` (= slug), `object_address_line1/2`,
@@ -52,10 +50,10 @@ BM=".venv/bin/bewerbungsmappe"              # or `bewerbungsmappe` if installed
 
    | Situation | Do |
    |---|---|
-   | No landlord form asked for (most portal listings) | default **ImmoScout24** form — nothing to set; it is read from `<data_root>/templates/selbstauskunft.pdf` (see the repo README) |
-   | Landlord already added before (`templates/selbstauskunft/<id>.mapping.yaml` exists) | `selbstauskunft_template: "<id>"` |
+   | No landlord form asked for (most portal listings) | default **ImmoScout24** form — nothing to set; it is read from `my/forms/selbstauskunft.pdf` (see the repo README) |
+   | Landlord already added before (`my/forms/<id>.mapping.yaml` exists) | `selbstauskunft_template: "<id>"` |
    | Landlord sent their **own form, flat PDF** | run skill **add-landlord-form** (flat branch), then as above |
-   | Landlord sent their **own fillable form** | skill **add-landlord-form** (fillable branch) → `scripts/fill_external_form.py fill …`; the user signs it as `…_unterschrieben.pdf`; set `selbstauskunft: false` and put the signed form first |
+   | Landlord sent their **own fillable form** | skill **add-landlord-form** (fillable branch) → `tool/scripts/fill_external_form.py fill …`; the user signs it as `…_unterschrieben.pdf`; set `selbstauskunft: false` and put the signed form first |
 
    Landlord forms are added **on demand** — the repo ships none besides the
    ImmoScout24 mapping.
@@ -100,8 +98,8 @@ BM=".venv/bin/bewerbungsmappe"              # or `bewerbungsmappe` if installed
 
 7. **Final check.**
    ```bash
-   .venv/bin/python scripts/check_package.py <output.pdf> \
-       --profile "$BEWERBUNGSMAPPE_DATA_ROOT/profile/profile.yaml" --png <output-dir>/_check
+   .venv/bin/python tool/scripts/check_package.py my/output/<id>/<file>.pdf \
+       --png my/output/<id>/_check
    ```
    Any ERROR → stop and fix (usually an unredacted source → redact-documents).
    Footer-IBAN warnings on a landlord's form are expected. Tell her where the

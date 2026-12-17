@@ -1,0 +1,29 @@
+# ─────────────────────────────────────────────────────────────────────────
+# Redaction config — SYNTHETIC EXAMPLE.
+# `bewerbungsmappe init` copies it to my/documents/redaction.yaml (gitignored:
+# it records where personal numbers sit on your scans).
+# Used by: python tool/scripts/redact_profile.py
+# Paths are relative to my/documents/_originals/. Coordinates: PDF points,
+# top-left origin — read them off `tool/scripts/measure_form.py <scan.pdf> --png DIR`.
+# ─────────────────────────────────────────────────────────────────────────
+
+# Scanned IDs: boxes are drawn, then every page is flattened to ONE image, so
+# nothing under a box (or under boxes you drew yourself earlier) survives.
+scans:
+  passports/Passport_Erika.pdf:
+    - {page: 0, rect: [284, 78, 312, 138]}    # CAN / Zugangsnummer
+  passports/Residence_Permit_Max.pdf:
+    - {page: 0, rect: [268, 652, 292, 752]}   # serial number
+  passports/Passport_Max.pdf: []              # flatten only
+
+# Text PDFs: real text removal of full IBANs (last 4 kept), Steuer-ID
+# (any standalone 11-digit token) and Sozialversicherungsnummer.
+text_redact:
+  - "payslips/**/*.pdf"
+  - "mietschuldenfreiheit/*Umsatz*.pdf"
+
+# Optional: extra token patterns removed from text_redact files.
+patterns: []
+#  - {regex: '^\d{2}/\d{3}/\d{5}$', label: "Steuernummer geschwärzt"}
+
+dpi: 200
