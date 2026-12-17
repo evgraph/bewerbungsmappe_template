@@ -5,7 +5,7 @@
         redaction.yaml               what redact_profile.py blacks out on which original
         _originals/<category>/       unredacted originals — never put into a package
         <category>/                  redacted copies packages are built from:
-                                     passports/ schufa/ payslips/<name>/
+                                     photo/ passports/ schufa/ payslips/<name>/
                                      mietschuldenfreiheit/ anmeldung/
                                      work_contract/ haustier/
         forms/                       selbstauskunft.pdf (ImmoScout24) and landlord
@@ -45,6 +45,7 @@ DEFAULT_SELBSTAUSKUNFT_PDF = "selbstauskunft.pdf"   # the ImmoScout24 form, in d
 
 # Document categories (folders under docs/ and docs/_originals/)
 DOCUMENT_FOLDERS = (
+    "photo",
     "passports",
     "schufa",
     "mietschuldenfreiheit",

@@ -11,7 +11,6 @@ profile.yaml
 !tool/examples/redaction.example.yaml
 apartment.yaml
 **/apartment.yaml
-!*apartment.example.yaml
 
 # Generated application packages
 *.Bewerbungsmappe.pdf
@@ -74,3 +73,7 @@ venv/
 /applications/**
 !/applications/.gitkeep
 !/applications/README.md
+# the fictional example application (but never its generated package)
+!/applications/_example_*/
+!/applications/_example_*/apartment.yaml
+!/applications/_example_*/README.md

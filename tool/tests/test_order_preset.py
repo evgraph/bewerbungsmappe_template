@@ -79,3 +79,8 @@ def test_presets_only_name_known_categories():
     known = set(DocumentToggles.model_fields)
     for name, order in ORDER_PRESETS.items():
         assert set(order) <= known, name
+
+
+def test_photo_follows_the_cover_letter_in_every_order():
+    for name, order in ORDER_PRESETS.items():
+        assert order.index("photo") == order.index("begleitschreiben") + 1, name

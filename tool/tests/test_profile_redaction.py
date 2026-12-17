@@ -88,3 +88,18 @@ def test_example_config_loads():
     assert cfg.action_for("payslips/x/Payslip_2026-01.pdf") == "text"
     assert cfg.action_for("passports/Passport_Max.pdf") == "scan"
     assert cfg.action_for("schufa/SCHUFA_Max.pdf") == "copy"
+
+
+def test_photos_are_copied_not_skipped(originals, tmp_path):
+    from PIL import Image
+
+    (originals / "photo").mkdir()
+    Image.new("RGB", (60, 40)).save(originals / "photo" / "Wir.jpg")
+    Image.new("RGB", (60, 40)).save(originals / "passports" / "Scan.jpg")
+    out = tmp_path / "profile"
+    log = redact_tree(originals, out, RedactionConfig.load(originals / "redaction.yaml"))
+    assert (out / "photo" / "Wir.jpg").is_file()
+    assert any(line.startswith("copy  photo/Wir.jpg") for line in log)
+    # an image ID scan is still refused — it must be converted and redacted
+    assert not (out / "passports" / "Scan.jpg").exists()
+    assert any(line.startswith("SKIP passports/Scan.jpg") for line in log)

@@ -68,6 +68,9 @@ class DocumentToggles(BaseModel):
     switched off here; they are enforced by validation regardless."""
 
     begleitschreiben: bool = True
+    # Applicant photo(s) — JPG/PNG/PDF from docs/photo/, placed right after the
+    # cover letter. Opt-in.
+    photo: bool = False
     selbstauskunft: bool = True
     schufa: bool = True
     mietschuldenfreiheit: bool = True

@@ -80,6 +80,13 @@ EXTRA_CONVENTIONS = {
 # Pet photo + Tierhalterhaftpflicht proof for a pet-permission request.
 HAUSTIER_SUBDIR = "haustier"
 
+# Categories that take every file of one docs/ folder, images included:
+# category -> (folder, what it should contain — for the error message)
+FOLDER_CATEGORIES = {
+    "photo": ("photo", "applicant photo, JPG/PNG/PDF"),
+    "haustier_nachweise": (HAUSTIER_SUBDIR, "pet photo, Haftpflicht proof"),
+}
+
 EXTRA_SUBDIR = {
     "anmeldung": "anmeldung",
 }
@@ -177,16 +184,17 @@ def build_manifest(
             # Generated later; placeholder so order is preserved.
             manifest.items[cat] = ResolvedItem(category=cat)
             continue
-        if cat == "haustier_nachweise":
-            # Scoped strictly to documents/haustier/ — never a whole-root search.
-            if not (documents_dir(data_root) / HAUSTIER_SUBDIR).is_dir():
+        if cat in FOLDER_CATEGORIES:
+            # Every file in one folder (images allowed). Scoped strictly to that
+            # folder — never a whole-root search.
+            folder, what = FOLDER_CATEGORIES[cat]
+            if not (documents_dir(data_root) / folder).is_dir():
                 manifest.items[cat] = ResolvedItem(
-                    category=cat,
-                    errors=[f"folder documents/{HAUSTIER_SUBDIR}/ not found (pet photo, Haftpflicht proof)"],
+                    category=cat, errors=[f"folder docs/{folder}/ not found ({what})"]
                 )
             else:
                 manifest.items[cat] = resolver.resolve_glob(
-                    cat, ["*"], allow_images=True, subdir=HAUSTIER_SUBDIR
+                    cat, ["*"], allow_images=True, subdir=folder
                 )
             continue
         if cat in PAYSLIP_TENANT_KEY:

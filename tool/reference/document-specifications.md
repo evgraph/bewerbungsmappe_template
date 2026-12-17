@@ -6,6 +6,7 @@
 |---|---|---|---|
 | Mieterselbstauskunft (ImmoScout24) | **Fillable AcroForm PDF** | 3 | 78 text widgets, 0 checkboxes. Filled deterministically. |
 | Begleitschreiben | generated | 1 | Produced by the tool from a template. |
+| Photo *(optional)* | JPG / PNG / PDF | 1 each | Every file in `docs/photo/`, right after the letter. Images auto-converted. |
 | SCHUFA (per tenant) | flat PDF | 2 each | Included as-is. |
 | Mietschuldenfreiheitsbescheinigung | flat PDF (signed) | 1 | Included as-is. |
 | Payslips, tenant 1 | PDF, one multi-month file **or** dated files | varies | Period from filename. |

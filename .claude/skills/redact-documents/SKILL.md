@@ -39,6 +39,8 @@ Any folder whose name contains "original" is excluded from package building.
      page is flattened to one image so nothing underneath survives. `[]` = flatten
      only. Find positions with
      `.venv/bin/python tool/scripts/measure_form.py <scan.pdf> --png /tmp/scan_grid`.
+   - photos (JPG/PNG in `photo/` and `haustier/`) are copied as they are; any
+     other JPG is skipped — convert ID scans to PDF first.
    - everything else is copied unchanged (SCHUFA, Anmeldung, contracts) — say so if
      a copied file obviously contains an ID/tax number and add it to a list.
 

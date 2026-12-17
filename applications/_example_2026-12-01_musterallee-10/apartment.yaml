@@ -1,0 +1,91 @@
+# ─────────────────────────────────────────────────────────────────────────
+# EXAMPLE APPLICATION — fictional flat, synthetic data. Copy this folder to
+# applications/<YYYY-MM-DD>_<street>/ (without the "_example_" prefix) and
+# replace every value with what YOUR listing says.
+#
+# Apartment facts ONLY — personal facts live once in docs/profile.yaml.
+# Nothing is invented: leave a key out when the listing doesn't state it, and
+# list it under "CONFIRM before sending" below.
+#
+# Source: ImmobilienScout24 exposé 000000000 (fictional),
+#         Hausverwaltung Beispiel GmbH, Frau Muster, vermietung@beispiel.example
+# Viewing: Mo 24.11.2026, 17:30, vor der Haustür
+# Send documents to: vermietung@beispiel.example (PDF, max. 10 MB)
+# Landlord form: none asked for → default ImmoScout24 Selbstauskunft
+#                (docs/forms/selbstauskunft.pdf)
+# ─────────────────────────────────────────────────────────────────────────
+
+application_id: "musterallee-10"          # = folder slug without the date
+object_address_line1: "Musterallee 10, 2. OG rechts"
+object_address_line2: "10435 Berlin (Prenzlauer Berg)"
+landlord_name: "Hausverwaltung Beispiel GmbH"
+listing_url: "https://www.immobilienscout24.de/expose/000000000"
+
+# Which Selbstauskunft: leave unset for the default ImmoScout24 form, or name a
+# landlord form you added under docs/forms/ (skill: add-landlord-form).
+# selbstauskunft_template: "acme_v1"
+# haustierantrag_template: "acme_haustier_v1"   # + documents.haustierantrag: true
+
+# ---- Listing facts (only what the exposé states) -------------------------
+immobilientyp: "wohnung"
+geschoss_lage: "2. OG rechts, Vorderhaus"
+flaeche_qm: 62.5
+zimmer: 2
+ausstattung: "Einbauküche, Balkon, Keller"
+aufmerksam_durch: "anzeige"               # anzeige | werbung | empfehlung | initiativ
+
+mietbeginn: 2026-12-01
+einzugstermin: 2026-12-01
+nettokaltmiete_eur: 1050.00
+betriebskosten_eur: 180.00
+heizkosten_eur: 70.00
+gesamtmiete_eur: 1300.00
+# kaution_eur: not stated in the exposé — see CONFIRM below
+
+besichtigt: true
+besichtigung_details: "24.11.2026, 17:30, Frau Muster"
+
+ort: "Berlin"
+# datum: unset → date fields stay blank so you can date them when signing
+
+# ---- Cover letter (only if documents.begleitschreiben is true) ----------
+# Only these sentences may appear in the "why this flat" paragraph — write
+# them yourself; nothing is generated beyond them.
+highlights:
+  - "der ruhige Hinterhof und der Park in Laufweite"
+  - "der Grundriss, der ideal zu zweit nutzbar ist"
+reason_fit: >
+  Als berufstätiges Paar suchen wir ein langfristiges Zuhause. Die Wohnung
+  passt mit ihrer Lage und ihrem Schnitt ideal zu uns, und wir legen großen
+  Wert auf ein sorgsames, dauerhaftes Mietverhältnis.
+
+output_filename: "Bewerbungsmappe_Musterallee-10_Muster.pdf"
+
+# ---- What goes into the package -----------------------------------------
+# Per-tenant layout: forms → Mietschuldenfreiheit → everything of tenant 1 →
+# everything of tenant 2 → pet proofs. Combined variants (schufa, id_copies)
+# are off; their per-tenant variants are on.
+order_preset: per_tenant_blocks
+documents:
+  begleitschreiben: true
+  photo: true                      # docs/photo/* right after the letter
+  selbstauskunft: true
+  mietschuldenfreiheit: true
+  schufa: false
+  id_copies: false
+  id_copies_tenant1: true
+  anmeldung_tenant1: true
+  schufa_tenant1: true
+  payslips_tenant1: true
+  employment_contract_tenant1: false
+  id_copies_tenant2: true
+  anmeldung_tenant2: true
+  schufa_tenant2: true
+  payslips_tenant2: true
+  employment_contract_tenant2: false
+  haustier_nachweise: false        # true: docs/haustier/* (dog photo, Haftpflicht)
+  account_statements: false
+
+notes: >
+  2 Zi., 62,5 m², warm 1.300 €. Unbefristet. Besichtigt 24.11.2026.
+  CONFIRM before sending: Kaution (not in the exposé).

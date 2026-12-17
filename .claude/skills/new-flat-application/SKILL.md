@@ -34,7 +34,7 @@ BM=".venv/bin/bewerbungsmappe"     # or `bewerbungsmappe` if installed
 1. **Folder.** `applications/<YYYY-MM-DD>_<street-slug>/` (date = today, slug like
    `musterallee-10`). Save the exposé / form PDFs from the landlord there.
 
-2. **apartment.yaml.** Start from `tool/examples/apartment.example.yaml`. Header comment
+2. **apartment.yaml.** Start from `applications/_example_2026-12-01_musterallee-10/apartment.yaml` (fully commented). Header comment
    records the source: portal + listing ID, landlord/agent + contact, viewing
    date/time, where to send the documents, anything said about the form.
    Fill only stated keys: `application_id` (= slug), `object_address_line1/2`,
@@ -67,6 +67,7 @@ BM=".venv/bin/bewerbungsmappe"     # or `bewerbungsmappe` if installed
    order_preset: per_tenant_blocks
    documents:
      begleitschreiben: false        # true only if the user wants a cover letter
+     photo: false                   # true: applicant photo from docs/photo/ after the letter
      selbstauskunft: true
      schufa: false                  # combined variants off …
      id_copies: false

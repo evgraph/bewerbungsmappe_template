@@ -42,6 +42,8 @@ from .paths import NON_DOCUMENT_FOLDERS
 from .redact import find_iban_spans, mask_iban
 
 FOOTER_FRACTION = 0.88   # IBANs below this page-height share are letterhead footers
+IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png"}
+PHOTO_FOLDERS = ("photo", "haustier")  # images there are copied, not skipped
 SVNR = re.compile(r"^\d{8}[A-Z]\d{3}$")      # Sozialversicherungsnummer
 # steuerliche Identifikationsnummer: 11 digits, never a leading 0 — which also
 # keeps German mobile numbers (0176…, 11 digits) from matching.
@@ -183,6 +185,12 @@ def redact_tree(src_dir: str | Path, out_dir: str | Path, cfg: RedactionConfig) 
         dst = out_dir / rel
         if dst.resolve().is_relative_to(src_dir):
             raise RedactionConfigError(f"refusing to write into the originals folder: {key}")
+        if f.suffix.lower() in IMAGE_SUFFIXES and rel.parts[0] in PHOTO_FOLDERS:
+            # photos (applicant, pet) carry no numbers: copied as they are
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(f, dst)
+            log.append(f"copy  {key}: photo, unchanged")
+            continue
         if f.suffix.lower() != ".pdf":
             log.append(f"SKIP {key}: not a PDF — convert it, or redact by hand")
             continue

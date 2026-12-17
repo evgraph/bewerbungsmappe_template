@@ -17,7 +17,7 @@ bewerbungsmappe/
 │   ├── profile.yaml              every personal fact, once
 │   ├── redaction.yaml            what to black out on which original
 │   ├── _originals/<category>/    unredacted originals (never sent)
-│   ├── passports/ schufa/ payslips/<name>/ mietschuldenfreiheit/
+│   ├── photo/ passports/ schufa/ payslips/<name>/ mietschuldenfreiheit/
 │   │   anmeldung/ work_contract/ haustier/     redacted copies
 │   └── forms/                    selbstauskunft.pdf (ImmoScout24) + landlord forms you add
 ├── applications/  ← YOURS: one folder per flat (gitignored) — see applications/README.md
@@ -78,7 +78,8 @@ Then:
 2. **Documents** — put originals into `docs/_originals/<category>/`
    (`Passport_<Name>.pdf`, `SCHUFA_<Name>.pdf`, `payslips/<name>/Payslip_YYYY-MM-DD.pdf`,
    `Meldebescheinigung_<Name>.pdf`, `Arbeitsvertrag_<Name>.pdf`,
-   `*Mietschuldenfreiheit*.pdf`), adjust `docs/redaction.yaml`, then
+   `*Mietschuldenfreiheit*.pdf`; optional applicant photo in `photo/`), adjust
+   `docs/redaction.yaml`, then
    `.venv/bin/python tool/scripts/redact_profile.py`.
 3. **Default Selbstauskunft** — download ImmoScout24's free form from the
    [Mieterselbstauskunft page](https://www.immobilienscout24.de/wissen/mieten/mieterselbstauskunft.html)
@@ -95,7 +96,7 @@ Then:
 
 ```bash
 B=.venv/bin/bewerbungsmappe
-A=applications/2026-12-01_musterallee-10/apartment.yaml   # from tool/examples/apartment.example.yaml
+A=applications/2026-12-01_musterallee-10/apartment.yaml   # copied from applications/_example_…/
 
 $B validate "$A"          # check everything, generate nothing
 $B list-documents "$A"    # found / missing / ambiguous documents
@@ -109,7 +110,7 @@ error. Suitable for scripting.
 
 ### Default document order
 
-1. Begleitschreiben → 2. Selbstauskunft → 3. SCHUFA →
+1. Begleitschreiben → *(optional)* photo → 2. Selbstauskunft → 3. SCHUFA →
 4. Mietschuldenfreiheitsbescheinigung → 5. Payslips (tenant 1) →
 6. Payslips (tenant 2) → 7. ID copies → *(optional)* account statements →
 *(optional)* employment contract.

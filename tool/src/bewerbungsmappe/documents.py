@@ -58,6 +58,7 @@ MANDATORY = {
 
 DEFAULT_ORDER = [
     "begleitschreiben",
+    "photo",
     "selbstauskunft",
     "schufa",
     "mietschuldenfreiheit",
@@ -78,6 +79,7 @@ ORDER_PRESETS: dict[str, list[str]] = {
     # landlord applications use.
     "per_tenant_blocks": [
         "begleitschreiben",
+        "photo",
         "selbstauskunft",
         "haustierantrag",
         "mietschuldenfreiheit",
