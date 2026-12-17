@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="sender">
+    {{ sender_line }}
+  </div>
+
+  {% if recipient %}
+  <div class="recipient">
+    {% for line in recipient %}<div>{{ line }}</div>{% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="meta">
+    {% if place_date %}<div class="place-date">{{ place_date }}</div>{% endif %}
+  </div>
+
+  <h1 class="subject">Bewerbung um die Wohnung{% if object_address %}: {{ object_address }}{% endif %}</h1>
+
+  <div class="salutation">{{ salutation }}</div>
+
+  {% for para in paragraphs %}
+  <p>{{ para }}</p>
+  {% endfor %}
+
+  <div class="closing">
+    <p>Mit freundlichen Grüßen</p>
+    <p class="names">{{ signature_names }}</p>
+  </div>
+</body>
+</html>

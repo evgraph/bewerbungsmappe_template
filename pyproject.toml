@@ -1,0 +1,43 @@
+[project]
+name = "bewerbungsmappe"
+version = "0.1.0"
+description = "Local CLI that assembles a German apartment rental application (Bewerbungsmappe) into one ordered PDF."
+requires-python = ">=3.11"
+dependencies = [
+    "typer>=0.12,<1.0",
+    "pydantic>=2.6,<3.0",
+    "pyyaml>=6.0,<7.0",
+    "pypdf>=4.2,<6.0",
+    "jinja2>=3.1,<4.0",
+    "pillow>=10.0",          # JPG/PNG -> PDF conversion for ID copies
+    "pymupdf>=1.24",         # true IBAN redaction (apply_redactions) in `create`
+]
+
+[project.optional-dependencies]
+# WeasyPrint needs system libs (pango/cairo). Begleitschreiben falls back to a
+# pure-pypdf renderer when WeasyPrint is unavailable, so this stays optional.
+pdf = ["weasyprint>=60"]
+dev = ["pytest>=8.0", "ruff>=0.5"]
+
+[project.scripts]
+bewerbungsmappe = "bewerbungsmappe.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bewerbungsmappe"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# B008: typer uses callables in argument defaults by design.
+# BLE001: a few broad excepts are intentional (probing writability / PDF reads).
+ignore = ["B008", "BLE001"]

@@ -1,0 +1,38 @@
+@page {
+  size: A4;
+  margin: 2.5cm 2.2cm;
+}
+
+body {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 11pt;
+  line-height: 1.5;
+  color: #111;
+}
+
+.sender {
+  font-size: 9.5pt;
+  color: #333;
+  border-bottom: 0.5pt solid #999;
+  padding-bottom: 4pt;
+  margin-bottom: 24pt;
+}
+
+.recipient { margin-bottom: 18pt; }
+.recipient div { line-height: 1.35; }
+
+.meta { margin-bottom: 18pt; }
+.place-date { text-align: right; }
+
+.subject {
+  font-size: 11pt;
+  font-weight: bold;
+  margin: 0 0 16pt 0;
+}
+
+.salutation { margin-bottom: 12pt; }
+
+p { margin: 0 0 10pt 0; text-align: justify; }
+
+.closing { margin-top: 20pt; }
+.closing .names { margin-top: 4pt; }

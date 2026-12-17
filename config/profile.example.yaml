@@ -1,0 +1,128 @@
+# ─────────────────────────────────────────────────────────────────────────
+# AUTHORITATIVE tenant profile — SYNTHETIC EXAMPLE DATA ONLY.
+# The real profile lives at  <data_root>/profile/profile.yaml  and is NEVER
+# committed. Copy this file there and replace with your verified values.
+#
+# A missing value = leave the key out (or null). Never put a placeholder like
+# "N/A" or 0 to mean "unknown": blanks stay blank in the Selbstauskunft.
+#
+# name_vorname is stored "Nachname Vorname"; forms that ask for
+# "Vorname, Name" (e.g. MUREK) swap it automatically.
+# Addresses are "Straße Nr, PLZ Ort" — forms with separate Straße and
+# PLZ/Ort lines split at the first comma.
+# ─────────────────────────────────────────────────────────────────────────
+
+tenants:
+  t1:
+    # Identity
+    name_vorname: "Muster Erika"
+    geburtsdatum: 1990-01-01
+    geburtsort: "Musterstadt"                 # MUREK
+    staatsangehoerigkeit: "deutsch"           # MUREK
+    ausweisnummer: "X00000000"                # MUREK: Personalausweis-/Reisepassnummer
+    familienstand: "verheiratet"              # ledig | verheiratet | partnerschaft | verwitwet
+    anschrift: "Musterstraße 1, 10115 Berlin"
+    telefon: "+49 30 0000000"
+    telefon_mobil: "+49 170 0000000"
+    email: "erika.muster@example.com"
+    # Previous landlord (legal: may be left blank)
+    vorvermieter_zeile1: null
+    vorvermieter_zeile2: null
+    # Employment
+    arbeitgeber: "Beispiel GmbH"              # set => MUREK "Anstellung" box is ticked
+    arbeitgeber_anschrift: "Beispielweg 2, 10115 Berlin"
+    arbeitgeber_kontakt: "hr@beispiel.example"  # MUREK: Telefon oder E-Mail
+    beschaeftigt_seit: 2019-03-01
+    beruf: "Softwareentwicklerin"
+    selbststaendig_als: null
+    nettoeinkommen_eur: 4200
+    unterschrift_name: "E. Muster"
+    # Document discovery
+    payslip_dir: "erika"                  # profile/payslips/<payslip_dir>/
+    payslip_count: 3
+    doc_slug: "erika"                     # matches SCHUFA_<slug>, Passport_<slug>, …
+    # Yes/no legal declarations — answer each PERSONALLY.
+    # false => "nein" box, true => "ja" box, null => BOTH boxes blank.
+    # A false declaration can void the lease; nothing is ever auto-filled.
+    declarations:
+      # Nudelmann form (pages 2–3)
+      mietrueckstaende: null                  # Mietrückstände aus bisherigen Mietverhältnissen?
+      raeumungsklage: null                    # Räumungsklage in den letzten 5 Jahren?
+      zwangsvollstreckung: null               # Zwangsvollstreckung (Miete) in den letzten 5 Jahren?
+      eidesstattliche_versicherung: null      # eidesstattliche Versicherung in den letzten 5 Jahren?
+      insolvenz: null                         # Insolvenzverfahren in den letzten 5 Jahren?
+      vorstrafen: null                        # Vorstrafen/Haftbefehl (Mietbezug)?
+      sozialleistungen: null                  # Sozialleistungen für Miete/Kaution?
+      gewerbliche_nutzung: null               # gewerbliche Nutzung beabsichtigt?
+      weitere_personen_aufnahme: null         # weitere Personen aufnehmen / WG gründen?
+      musikinstrumente: null                  # Musikinstrumente?
+      # MUREK Mietantrag (page 2) — broader questions, answered separately
+      sozialleistungen_bezug: null            # Beziehen Sie Sozialleistungen (allgemein)?
+      fristlose_kuendigung: null              # Jemals außerordentlich fristlos gekündigt?
+      vollstreckung_5j: null                  # Vollstreckungsmaßnahmen in den letzten 5 Jahren?
+  t2:
+    name_vorname: "Muster Max"
+    geburtsdatum: 1988-05-20
+    geburtsort: "Beispielhausen"
+    staatsangehoerigkeit: "deutsch"
+    ausweisnummer: "Y00000000"
+    familienstand: "verheiratet"
+    anschrift: "Musterstraße 1, 10115 Berlin"
+    telefon: "+49 30 0000001"
+    telefon_mobil: "+49 170 0000001"
+    email: "max.muster@example.com"
+    vorvermieter_zeile1: null
+    vorvermieter_zeile2: null
+    arbeitgeber: "Muster AG"
+    arbeitgeber_anschrift: "Industriestraße 5, 10117 Berlin"
+    arbeitgeber_kontakt: "+49 30 0000002"
+    beschaeftigt_seit: 2021-08-01
+    beruf: "Projektmanager"
+    nettoeinkommen_eur: 3100
+    unterschrift_name: "M. Muster"
+    payslip_dir: "max"
+    # A recently started job may have fewer payslips; lower the requirement
+    # for just this tenant (with a warning) instead of blocking generation.
+    payslip_count: 3
+    doc_slug: "max"
+    declarations:
+      mietrueckstaende: null
+      raeumungsklage: null
+      zwangsvollstreckung: null
+      eidesstattliche_versicherung: null
+      insolvenz: null
+      vorstrafen: null
+      sozialleistungen: null
+      gewerbliche_nutzung: null
+      weitere_personen_aufnahme: null
+      musikinstrumente: null
+      sozialleistungen_bezug: null
+      fristlose_kuendigung: null
+      vollstreckung_5j: null
+
+household:
+  einziehende_personen: 2
+  haustiere: "kleiner Hund"        # free text for "Haustiere? welche"; "" = explicitly none
+  mietverhaeltnis_seit: 2022-09-01
+  kuendigung_grund: null           # reason the current tenancy ends (blank unless set)
+  # Current landlord (shared — both tenants cohabit)
+  aktueller_vermieter_zeile1: "Vermieterin Beispiel"         # name
+  aktueller_vermieter_zeile2: "Musterstraße 1, 10115 Berlin" # "Straße Nr, PLZ Ort"
+  aktueller_vermieter_kontakt: "vermieterin@example.com"     # MUREK: Telefon oder E-Mail
+  # Dog details for pet-permission requests (e.g. MUREK Antrag Haustierhaltung).
+  # MUST be nested under `household:`. Omit the block if there is no dog.
+  # Photo + Tierhalterhaftpflicht proof go in  profile/haustier/
+  hund:
+    anzahl: 1
+    name: "Bello"
+    alter: "3 Jahre"               # printed as written
+    geschlecht: "Rüde"             # Rüde | Hündin
+    rasse: "Mischling"
+    gewicht: "10 kg"               # informational; not on the MUREK form
+
+household_members: []       # children / other residents go here
+
+obligations:
+  teilzahlungen_eur: 0
+  darlehen_eur: 0
+  sonstige_eur: 0

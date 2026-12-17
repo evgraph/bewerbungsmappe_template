@@ -1,0 +1,490 @@
+# ============================================================================
+# Selbstauskunft field mapping — ImmoScout24 "Mieterselbstauskunft"
+# ----------------------------------------------------------------------------
+# This file is the AUTHORITATIVE, human-reviewed specification for how the
+# blank AcroForm PDF is filled. Filling is DETERMINISTIC: every value comes
+# from an explicit source in profile.yaml or apartment.yaml, formatted by an
+# explicit rule. Nothing is inferred. Unknown values are left BLANK, never
+# mapped to "Nein"/0/"" to mean something.
+#
+# This mapping was derived by inspecting the real template's AcroForm widgets
+# (names, positions, page). If a new template version changes field names,
+# positions, or count, `inspect-template` will flag a mismatch and this file
+# must be re-reviewed before it is used again.
+#
+# tenant:    t1 = first applicant column (left), t2 = second (right),
+#            household = shared/single-value fields, apartment = per-application
+# source:    dotted path into profile.yaml / apartment.yaml, or null if the
+#            field is intentionally left blank for manual completion / review
+# format:    named transform (see bewerbungsmappe/selbstauskunft.py FORMATTERS)
+# required:  error if source resolves to a missing value and required is true
+# review:    true => value is sensitive/legal; surfaced in the review summary
+# ============================================================================
+
+template:
+  id: immoscout24
+  version: v1
+  source_filename_hint: mieterselbstauskunft_immoscout24.pdf
+  pages: 3
+  # Fingerprint: number of fillable text widgets expected in this version,
+  # counted from the page annotations (NOT PdfReader.get_fields(), whose
+  # /Fields array is corrupted in this template and reports only 56). The tool
+  # fills via page widgets, so 78 is the authoritative count for drift checks.
+  # inspect-template compares the real template against this to detect drift.
+  expected_field_count: 78
+
+# Fields whose value depends on the specific apartment (page 1 "Mietobjekt").
+fields:
+
+  # ---- Page 1: Mietobjekt (apartment-specific) --------------------------
+  - name: "1"                                  # top address line of Mietobjekt
+    label: "Angaben zum Mietobjekt (Zeile 1)"
+    page: 1
+    tenant: apartment
+    source: apartment.object_address_line1
+    format: text
+    required: false
+  - name: "2"                                  # second address line
+    label: "Angaben zum Mietobjekt (Zeile 2)"
+    page: 1
+    tenant: apartment
+    source: apartment.object_address_line2
+    format: text
+    required: false
+  - name: "Mietbeginn"
+    label: "Mietbeginn"
+    page: 1
+    tenant: apartment
+    source: apartment.mietbeginn
+    format: date_de
+    required: false
+  - name: "Gewuenschter_Einzugstermin"
+    label: "Gewünschter Einzugstermin"
+    page: 1
+    tenant: apartment
+    source: apartment.einzugstermin
+    format: date_de
+    required: false
+  - name: "Nettokaltmiete"
+    label: "Nettokaltmiete"
+    page: 1
+    tenant: apartment
+    source: apartment.nettokaltmiete_eur
+    format: euro
+    required: false
+  - name: "Betriebskosten"
+    label: "Betriebskostenvorauszahlungen"
+    page: 1
+    tenant: apartment
+    source: apartment.betriebskosten_eur
+    format: euro
+    required: false
+  - name: "Kaution"
+    label: "Kaution"
+    page: 1
+    tenant: apartment
+    source: apartment.kaution_eur
+    format: euro
+    required: false
+
+  # ---- Page 1: Applicant identity (two columns) -------------------------
+  - name: "Name  Vorname"
+    label: "Name / Vorname"
+    page: 1
+    tenant: t1
+    source: "profile.tenants.t1.name_vorname"
+    format: text
+    required: true
+    review: true
+  - name: "Name  Vorname_2"
+    label: "Name / Vorname"
+    page: 1
+    tenant: t2
+    source: "profile.tenants.t2.name_vorname"
+    format: text
+    required: true
+    review: true
+  - name: "Geburtsdatum"
+    label: "Geburtsdatum"
+    page: 1
+    tenant: t1
+    source: "profile.tenants.t1.geburtsdatum"
+    format: date_de
+    required: true
+  - name: "Geburtsdatum_2"
+    label: "Geburtsdatum"
+    page: 1
+    tenant: t2
+    source: "profile.tenants.t2.geburtsdatum"
+    format: date_de
+    required: true
+  - name: "Familienstand ledig verheiratet"
+    label: "Familienstand (ledig, verheiratet)"
+    page: 1
+    tenant: t1
+    source: "profile.tenants.t1.familienstand"
+    format: text
+    required: false
+    review: true    # legal question — Mieter may decline to answer
+  - name: "Familienstand ledig verheiratet_2"
+    label: "Familienstand (ledig, verheiratet)"
+    page: 1
+    tenant: t2
+    source: "profile.tenants.t2.familienstand"
+    format: text
+    required: false
+    review: true
+  - name: "bisherige Anschrift"
+    label: "bisherige Anschrift"
+    page: 1
+    tenant: t1
+    source: "profile.tenants.t1.anschrift"
+    format: text
+    required: true
+  - name: "bisherige Anschrift_2"
+    label: "bisherige Anschrift"
+    page: 1
+    tenant: t2
+    source: "profile.tenants.t2.anschrift"
+    format: text
+    required: true
+  - name: "Telefon privat"
+    label: "Telefon privat"
+    page: 1
+    tenant: t1
+    source: "profile.tenants.t1.telefon"
+    format: text
+    required: false
+  - name: "Telefon privat_2"
+    label: "Telefon privat"
+    page: 1
+    tenant: t2
+    source: "profile.tenants.t2.telefon"
+    format: text
+    required: false
+  - name: "Telefon mobil"
+    label: "Telefon mobil"
+    page: 1
+    tenant: t1
+    source: "profile.tenants.t1.telefon_mobil"
+    format: text
+    required: false
+  - name: "Telefon mobil_2"
+    label: "Telefon mobil"
+    page: 1
+    tenant: t2
+    source: "profile.tenants.t2.telefon_mobil"
+    format: text
+    required: false
+  - name: "EMailAdresse"
+    label: "E-Mail-Adresse"
+    page: 1
+    tenant: t1
+    source: "profile.tenants.t1.email"
+    format: text
+    required: false
+  - name: "EMailAdresse_2"
+    label: "E-Mail-Adresse"
+    page: 1
+    tenant: t2
+    source: "profile.tenants.t2.email"
+    format: text
+    required: false
+  # bisheriger Vermieter — LEGAL: applicant may give false/no info without
+  # consequence. Left blank by default; fill only from explicit profile data.
+  - name: "bisheriger Vermieter AnschriftTelefon_1"
+    label: "bisheriger Vermieter Anschrift/Telefon (Zeile 1)"
+    page: 1
+    tenant: t1
+    source: "profile.tenants.t1.vorvermieter_zeile1"
+    format: text
+    required: false
+    review: true
+  - name: "bisheriger Vermieter AnschriftTelefon_2"
+    label: "bisheriger Vermieter Anschrift/Telefon (Zeile 2)"
+    page: 1
+    tenant: t1
+    source: "profile.tenants.t1.vorvermieter_zeile2"
+    format: text
+    required: false
+    review: true
+  - name: "bisheriger Vermieter AnschriftTelefon_2_1"
+    label: "bisheriger Vermieter Anschrift/Telefon (Zeile 1)"
+    page: 1
+    tenant: t2
+    source: "profile.tenants.t2.vorvermieter_zeile1"
+    format: text
+    required: false
+    review: true
+  - name: "bisheriger Vermieter AnschriftTelefon_3"
+    label: "bisheriger Vermieter Anschrift/Telefon (Zeile 2)"
+    page: 1
+    tenant: t2
+    source: "profile.tenants.t2.vorvermieter_zeile2"
+    format: text
+    required: false
+    review: true
+
+  # ---- Page 2: Employment (two columns) ---------------------------------
+  - name: "derzeitiger_Arbeitgeber_1"
+    label: "derzeitiger Arbeitgeber"
+    page: 2
+    tenant: t1
+    source: "profile.tenants.t1.arbeitgeber"
+    format: text
+    required: true
+  - name: "derzeitiger_Arbeitgeber_2"
+    label: "derzeitiger Arbeitgeber"
+    page: 2
+    tenant: t2
+    source: "profile.tenants.t2.arbeitgeber"
+    format: text
+    required: true
+  - name: "derzeitiger Arbeitgeber AnschriftTelefon"
+    label: "derzeitiger Arbeitgeber Anschrift/Telefon"
+    page: 2
+    tenant: t1
+    source: "profile.tenants.t1.arbeitgeber_anschrift"
+    format: text
+    required: false
+  - name: "derzeitiger Arbeitgeber AnschriftTelefon_2"
+    label: "derzeitiger Arbeitgeber Anschrift/Telefon"
+    page: 2
+    tenant: t2
+    source: "profile.tenants.t2.arbeitgeber_anschrift"
+    format: text
+    required: false
+  - name: "beschäftigt in ungekündigter Stellung seit"
+    label: "beschäftigt in ungekündigter Stellung seit"
+    page: 2
+    tenant: t1
+    source: "profile.tenants.t1.beschaeftigt_seit"
+    format: date_de
+    required: false
+  - name: "beschäftigt in ungekündigter Stellung seit_2"
+    label: "beschäftigt in ungekündigter Stellung seit"
+    page: 2
+    tenant: t2
+    source: "profile.tenants.t2.beschaeftigt_seit"
+    format: date_de
+    required: false
+  - name: "derzeitig ausgeübter Beruf"
+    label: "derzeitig ausgeübter Beruf"
+    page: 2
+    tenant: t1
+    source: "profile.tenants.t1.beruf"
+    format: text
+    required: false
+  - name: "derzeitig ausgeübter Beruf_2"
+    label: "derzeitig ausgeübter Beruf"
+    page: 2
+    tenant: t2
+    source: "profile.tenants.t2.beruf"
+    format: text
+    required: false
+  - name: "selbstständig als"
+    label: "selbstständig als"
+    page: 2
+    tenant: t1
+    source: "profile.tenants.t1.selbststaendig_als"
+    format: text
+    required: false
+  - name: "selbstständig als_2"
+    label: "selbstständig als"
+    page: 2
+    tenant: t2
+    source: "profile.tenants.t2.selbststaendig_als"
+    format: text
+    required: false
+  - name: "aktuelles monatliches GesamtNettoeinkommen in EURO bitte Nachweis beifügen"
+    label: "aktuelles monatliches Gesamt-Nettoeinkommen in EURO"
+    page: 2
+    tenant: t1
+    source: "profile.tenants.t1.nettoeinkommen_eur"
+    format: euro
+    required: true
+    review: true
+  - name: "aktuelles monatliches GesamtNettoeinkommen in EURO bitte Nachweis beifügen_2"
+    label: "aktuelles monatliches Gesamt-Nettoeinkommen in EURO"
+    page: 2
+    tenant: t2
+    source: "profile.tenants.t2.nettoeinkommen_eur"
+    format: euro
+    required: true
+    review: true
+
+  # ---- Page 2: Household members table (Rows 1..5) ----------------------
+  # Driven by profile.household_members (a list). Empty rows stay blank.
+  # Columns per row: Name, Vornamen, Verwandtschaftsgrad, Geburtsdatum,
+  #                  Eigenes Einkommen (netto).
+  - { name: "NameRow1",  label: "Mitbewohner Name",  page: 2, tenant: household, source: "profile.household_members.0.name",  format: text, required: false }
+  - { name: "VornamenRow1", label: "Mitbewohner Vornamen", page: 2, tenant: household, source: "profile.household_members.0.vornamen", format: text, required: false }
+  - { name: "Verwandtschafts gradRow1", label: "Verwandtschaftsgrad", page: 2, tenant: household, source: "profile.household_members.0.verwandtschaftsgrad", format: text, required: false }
+  - { name: "GeburtsdatumRow1", label: "Geburtsdatum", page: 2, tenant: household, source: "profile.household_members.0.geburtsdatum", format: date_de, required: false }
+  - { name: "Eigenes Einkommen nettoRow1", label: "Eigenes Einkommen (netto)", page: 2, tenant: household, source: "profile.household_members.0.einkommen_eur", format: euro, required: false }
+  - { name: "NameRow2",  label: "Mitbewohner Name",  page: 2, tenant: household, source: "profile.household_members.1.name",  format: text, required: false }
+  - { name: "VornamenRow2", label: "Mitbewohner Vornamen", page: 2, tenant: household, source: "profile.household_members.1.vornamen", format: text, required: false }
+  - { name: "Verwandtschafts gradRow2", label: "Verwandtschaftsgrad", page: 2, tenant: household, source: "profile.household_members.1.verwandtschaftsgrad", format: text, required: false }
+  - { name: "GeburtsdatumRow2", label: "Geburtsdatum", page: 2, tenant: household, source: "profile.household_members.1.geburtsdatum", format: date_de, required: false }
+  - { name: "Eigenes Einkommen nettoRow2", label: "Eigenes Einkommen (netto)", page: 2, tenant: household, source: "profile.household_members.1.einkommen_eur", format: euro, required: false }
+  - { name: "NameRow3",  label: "Mitbewohner Name",  page: 2, tenant: household, source: "profile.household_members.2.name",  format: text, required: false }
+  - { name: "VornamenRow3", label: "Mitbewohner Vornamen", page: 2, tenant: household, source: "profile.household_members.2.vornamen", format: text, required: false }
+  - { name: "Verwandtschafts gradRow3", label: "Verwandtschaftsgrad", page: 2, tenant: household, source: "profile.household_members.2.verwandtschaftsgrad", format: text, required: false }
+  - { name: "GeburtsdatumRow3", label: "Geburtsdatum", page: 2, tenant: household, source: "profile.household_members.2.geburtsdatum", format: date_de, required: false }
+  - { name: "Eigenes Einkommen nettoRow3", label: "Eigenes Einkommen (netto)", page: 2, tenant: household, source: "profile.household_members.2.einkommen_eur", format: euro, required: false }
+  - { name: "NameRow4", label: "Mitbewohner Name", page: 2, tenant: household, source: "profile.household_members.3.name", format: text, required: false }
+  - { name: "VornamenRow4", label: "Mitbewohner Vornamen", page: 2, tenant: household, source: "profile.household_members.3.vornamen", format: text, required: false }
+  - { name: "Verwandtschafts gradRow4", label: "Verwandtschaftsgrad", page: 2, tenant: household, source: "profile.household_members.3.verwandtschaftsgrad", format: text, required: false }
+  - { name: "GeburtsdatumRow4", label: "Geburtsdatum", page: 2, tenant: household, source: "profile.household_members.3.geburtsdatum", format: date_de, required: false }
+  - { name: "Eigenes Einkommen nettoRow4", label: "Eigenes Einkommen (netto)", page: 2, tenant: household, source: "profile.household_members.3.einkommen_eur", format: euro, required: false }
+  - { name: "NameRow5", label: "Mitbewohner Name", page: 2, tenant: household, source: "profile.household_members.4.name", format: text, required: false }
+  - { name: "VornamenRow5", label: "Mitbewohner Vornamen", page: 2, tenant: household, source: "profile.household_members.4.vornamen", format: text, required: false }
+  - { name: "Verwandtschafts gradRow5", label: "Verwandtschaftsgrad", page: 2, tenant: household, source: "profile.household_members.4.verwandtschaftsgrad", format: text, required: false }
+  - { name: "GeburtsdatumRow5", label: "Geburtsdatum", page: 2, tenant: household, source: "profile.household_members.4.geburtsdatum", format: date_de, required: false }
+  - { name: "Eigenes Einkommen nettoRow5", label: "Eigenes Einkommen (netto)", page: 2, tenant: household, source: "profile.household_members.4.einkommen_eur", format: euro, required: false }
+
+  # ---- Page 2: Declarations ---------------------------------------------
+  - name: "In die Wohnung werden"
+    label: "In die Wohnung werden … Personen einziehen"
+    page: 2
+    tenant: household
+    source: "profile.household.einziehende_personen"
+    format: integer
+    required: true
+  - name: "Ich  wir haben folgende Haustiere"
+    label: "Ich / wir haben folgende Haustiere"
+    page: 2
+    tenant: household
+    # Free text describing pets, e.g. "1 Katze". Blank is a valid answer
+    # (= no pets) ONLY when profile explicitly states none; otherwise blank.
+    source: "profile.household.haustiere"
+    format: text
+    required: false
+    review: true
+  - name: "Mein  unser derzeitiges Mietverhältnis besteht seit"
+    label: "derzeitiges Mietverhältnis besteht seit"
+    page: 2
+    tenant: household
+    source: "profile.household.mietverhaeltnis_seit"
+    format: date_de
+    required: false
+  - name: "wegen"
+    label: "derzeitiges Mietverhältnis gekündigt wegen"
+    page: 2
+    tenant: household
+    # LEGAL/sensitive. Never auto-filled. Left blank unless explicitly set.
+    source: "profile.household.kuendigung_grund"
+    format: text
+    required: false
+    review: true
+
+  # ---- Page 3: Financial obligations ------------------------------------
+  # These are specific legal/financial declarations. Each must come from an
+  # explicit profile value. A blank is NOT interpreted as "0" by the tool;
+  # if the applicant means "0", profile must state 0 explicitly.
+  - name: "Teilzahlungsgeschäften in Höhe von"
+    label: "Teilzahlungsgeschäfte in Höhe von (€/Monat)"
+    page: 3
+    tenant: household
+    source: "profile.obligations.teilzahlungen_eur"
+    format: euro_plain
+    required: false
+    review: true
+  - name: "€ monatlich bis zum"
+    label: "Teilzahlungen — monatlich bis zum"
+    page: 3
+    tenant: household
+    source: "profile.obligations.teilzahlungen_bis"
+    format: date_de
+    required: false
+    review: true
+  - name: "Darlehensverpflichtungen in Höhe von"
+    label: "Darlehensverpflichtungen in Höhe von (€/Monat)"
+    page: 3
+    tenant: household
+    source: "profile.obligations.darlehen_eur"
+    format: euro_plain
+    required: false
+    review: true
+  - name: "€ monatlich bis zum_2"
+    label: "Darlehen — monatlich bis zum"
+    page: 3
+    tenant: household
+    source: "profile.obligations.darlehen_bis"
+    format: date_de
+    required: false
+    review: true
+  - name: "Eine bis zum"
+    label: "Eine … bis zum"
+    page: 3
+    tenant: household
+    source: "profile.obligations.sonstige_einmal_bis"
+    format: date_de
+    required: false
+    review: true
+  - name: "in Höhe von"
+    label: "Eine … in Höhe von (€)"
+    page: 3
+    tenant: household
+    source: "profile.obligations.sonstige_einmal_eur"
+    format: euro_plain
+    required: false
+    review: true
+  - name: "Sonstige Verpflichtungen in Höhe von"
+    label: "Sonstige Verpflichtungen in Höhe von (€/Monat)"
+    page: 3
+    tenant: household
+    source: "profile.obligations.sonstige_eur"
+    format: euro_plain
+    required: false
+    review: true
+  - name: "Ich bin  wir sind in der Lage eine Mietsicherheit von"
+    label: "in der Lage, eine Mietsicherheit von … € zu leisten"
+    page: 3
+    tenant: household
+    # Defaults to the apartment's Kaution if not separately stated.
+    source: "apartment.kaution_eur"
+    format: euro_plain
+    required: false
+
+  # ---- Page 3: Place, date, signatures ----------------------------------
+  - name: "undefined_2"
+    label: "Ort"
+    page: 3
+    tenant: household
+    source: "apartment.ort"
+    format: text
+    required: false
+  - name: "den"
+    label: "Datum (den …)"
+    page: 3
+    tenant: household
+    # Defaults to generation date if not set in apartment config.
+    source: "apartment.datum"
+    format: date_de
+    required: false
+  - name: "Mietinteressentin_3"
+    label: "Unterschrift Mietinteressent/in (links)"
+    page: 3
+    tenant: t1
+    source: "profile.tenants.t1.unterschrift_name"
+    format: text
+    required: false
+  - name: "Mietinteressentin_4"
+    label: "Unterschrift Mietinteressent/in (rechts)"
+    page: 3
+    tenant: t2
+    source: "profile.tenants.t2.unterschrift_name"
+    format: text
+    required: false
+
+# ----------------------------------------------------------------------------
+# Open questions for human confirmation (do NOT resolve automatically):
+#   Q1. "wegen" (reason current tenancy was terminated): always leave blank?
+#       Current default: blank unless profile.household.kuendigung_grund is set.
+#   Q2. Signature fields: fill with typed name, or leave blank for a wet/
+#       digital signature added after generation? Current default: filled from
+#       profile.*.unterschrift_name, blank if unset.
+#   Q3. "Mietsicherheit" defaults to apartment.kaution_eur — confirm that the
+#       applicants can always provide the full deposit, else set explicitly.
+# ----------------------------------------------------------------------------
