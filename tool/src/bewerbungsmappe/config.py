@@ -1,11 +1,11 @@
 """Loading + validation of apartment configuration and the data root.
 
-The data root (everything personal: profile, documents, forms, applications,
-output — layout in paths.py) is resolved from, in order of precedence:
+The data root (the folder holding docs/ and applications/ — layout in
+paths.py) is resolved from, in order of precedence:
   1. an explicit path passed on the CLI,
   2. the BEWERBUNGSMAPPE_DATA_ROOT environment variable,
   3. a `data_root:` key in ~/.config/bewerbungsmappe/settings.yaml,
-  4. the repo's own `my/` folder (the default).
+  4. the repo itself (the default: <repo>/docs, <repo>/applications).
 
 Nothing is uploaded anywhere.
 """
@@ -20,7 +20,7 @@ from typing import Any, Literal
 import yaml
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from .paths import DEFAULT_DATA_ROOT
+from .paths import DEFAULT_DATA_ROOT, docs_dir
 
 ENV_DATA_ROOT = "BEWERBUNGSMAPPE_DATA_ROOT"
 SETTINGS_PATH = Path.home() / ".config" / "bewerbungsmappe" / "settings.yaml"
@@ -44,11 +44,11 @@ def resolve_data_root(explicit: str | os.PathLike[str] | None = None) -> Path:
                 f"Set {ENV_DATA_ROOT} or add 'data_root:' to that file."
             )
         root = Path(str(data["data_root"])).expanduser()
-    elif DEFAULT_DATA_ROOT.is_dir():
+    elif docs_dir(DEFAULT_DATA_ROOT).is_dir():
         root = DEFAULT_DATA_ROOT
     else:
         raise ConfigError(
-            f"No data folder found. Run `bewerbungsmappe init` to create {DEFAULT_DATA_ROOT}, "
+            f"No docs/ folder found. Run `bewerbungsmappe init` to create {docs_dir(DEFAULT_DATA_ROOT)}, "
             f"or point {ENV_DATA_ROOT} / --data-root at your own folder."
         )
     if not root.exists():
@@ -106,12 +106,12 @@ class ApartmentConfig(BaseModel):
     listing_url: str | None = None
 
     # Which Selbstauskunft template/mapping to use for this application. Matches
-    # a my/forms/<id>.mapping.yaml (+ <id>.pdf) pair. Defaults to
+    # a docs/forms/<id>.mapping.yaml (+ <id>.pdf) pair. Defaults to
     # the generic ImmoScout24 form; set e.g. "acme_v1" for a landlord-
     # specific form. The named template PDF is looked up before the generic one.
     selbstauskunft_template: str | None = None
     # Landlord pet-permission form, e.g. "acme_haustier_v1" — a
-    # my/forms/<id>.pdf + <id>.mapping.yaml pair. Used when the
+    # docs/forms/<id>.pdf + <id>.mapping.yaml pair. Used when the
     # `haustierantrag` document toggle is on.
     haustierantrag_template: str | None = None
     verwaltungseinheit: str | None = None     # landlord's unit/property code, if stated

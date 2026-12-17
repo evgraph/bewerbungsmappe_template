@@ -5,7 +5,7 @@ from bewerbungsmappe.documents import DocumentResolver
 
 def test_payslips_three_distinct_periods(synthetic_root):
     r = DocumentResolver(synthetic_root)
-    item = r.resolve_payslips("documents/payslips/erika", "payslips_tenant1", n=3)
+    item = r.resolve_payslips("docs/payslips/erika", "payslips_tenant1", n=3)
     assert item.ok
     assert len(item.paths) == 3
     # oldest-first ordering
@@ -17,19 +17,19 @@ def test_payslips_three_distinct_periods(synthetic_root):
 
 
 def test_payslips_duplicate_period_is_error(synthetic_root):
-    dup = synthetic_root / "documents" / "payslips" / "erika" / "Payslip_2026-08-15.pdf"
-    dup.write_bytes((synthetic_root / "documents" / "payslips" / "erika" / "Payslip_2026-08-24.pdf").read_bytes())
+    dup = synthetic_root / "docs" / "payslips" / "erika" / "Payslip_2026-08-15.pdf"
+    dup.write_bytes((synthetic_root / "docs" / "payslips" / "erika" / "Payslip_2026-08-24.pdf").read_bytes())
     r = DocumentResolver(synthetic_root)
-    item = r.resolve_payslips("documents/payslips/erika", "payslips_tenant1", n=3)
+    item = r.resolve_payslips("docs/payslips/erika", "payslips_tenant1", n=3)
     assert not item.ok
     assert any("duplicate" in e for e in item.errors)
 
 
 def test_payslips_missing_months_is_error(synthetic_root):
     # remove one so only 2 distinct periods remain
-    (synthetic_root / "documents" / "payslips" / "erika" / "Payslip_2026-06-24.pdf").unlink()
+    (synthetic_root / "docs" / "payslips" / "erika" / "Payslip_2026-06-24.pdf").unlink()
     r = DocumentResolver(synthetic_root)
-    item = r.resolve_payslips("documents/payslips/erika", "payslips_tenant1", n=3)
+    item = r.resolve_payslips("docs/payslips/erika", "payslips_tenant1", n=3)
     assert not item.ok
     assert any("distinct monthly" in e for e in item.errors)
 
@@ -50,7 +50,7 @@ def test_resolve_glob_skips_unredacted_originals(synthetic_root, folder):
     """Any folder whose name contains 'original' is never a source."""
     from tests.conftest import _blank_pdf  # type: ignore
 
-    bad = synthetic_root / "documents" / folder / "statements"
+    bad = synthetic_root / "docs" / folder / "statements"
     bad.mkdir(parents=True)
     _blank_pdf(bad / "Kontoauszug_secret.pdf")
     r = DocumentResolver(synthetic_root)
@@ -68,11 +68,11 @@ def test_resolve_glob_slug_filters_one_tenant(synthetic_root):
     """A per-tenant category keeps only files whose name contains the slug."""
     from tests.conftest import _blank_pdf  # type: ignore
 
-    schufa = synthetic_root / "documents" / "schufa"
+    schufa = synthetic_root / "docs" / "schufa"
     _blank_pdf(schufa / "SCHUFA_Erika.pdf")
     _blank_pdf(schufa / "SCHUFA_Max.pdf")
     r = DocumentResolver(synthetic_root)
-    erika = r.resolve_glob("schufa_tenant1", ["SCHUFA*.pdf"], subdir="documents/schufa", slug="Erika")
+    erika = r.resolve_glob("schufa_tenant1", ["SCHUFA*.pdf"], subdir="docs/schufa", slug="Erika")
     assert erika.ok
     assert [p.name for p in erika.paths] == ["SCHUFA_Erika.pdf"]
     # the other tenant's file is excluded
@@ -86,10 +86,10 @@ def test_per_tenant_manifest_groups_by_person(synthetic_root):
     from bewerbungsmappe.profile import load_profile
     from tests.conftest import _blank_pdf  # type: ignore
 
-    schufa = synthetic_root / "documents" / "schufa"
+    schufa = synthetic_root / "docs" / "schufa"
     _blank_pdf(schufa / "SCHUFA_Erika.pdf")
     _blank_pdf(schufa / "SCHUFA_Max.pdf")
-    prof = load_profile(synthetic_root / "profile.yaml")
+    prof = load_profile(synthetic_root / "docs" / "profile.yaml")
     prof.tenants["t1"].doc_slug = "Erika"
     prof.tenants["t2"].doc_slug = "Max"
 
@@ -105,11 +105,11 @@ def test_per_tenant_manifest_groups_by_person(synthetic_root):
 
 def test_hidden_files_are_never_documents(synthetic_root):
     """.gitkeep / .DS_Store in a document folder are silently skipped."""
-    hdir = synthetic_root / "documents" / "haustier"
+    hdir = synthetic_root / "docs" / "haustier"
     hdir.mkdir(parents=True, exist_ok=True)
     (hdir / ".gitkeep").write_text("")
     (hdir / ".DS_Store").write_bytes(b"\0")
     r = DocumentResolver(synthetic_root)
     item = r.resolve_glob("haustier_nachweise", ["*"], allow_images=True,
-                          subdir="documents/haustier", expect_min=0)
+                          subdir="docs/haustier", expect_min=0)
     assert item.paths == [] and item.warnings == []

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Build redacted copies of your documents and verify them.
 
-    python tool/scripts/redact_profile.py                    # my/documents/_originals -> my/documents
+    python tool/scripts/redact_profile.py                    # docs/_originals -> docs
     python tool/scripts/redact_profile.py <originals> <out>  [--config FILE]
     python tool/scripts/redact_profile.py --verify-only [<dir>] [--config FILE]
 
 Defaults follow the data-root layout (see tool/src/bewerbungsmappe/paths.py):
-originals in my/documents/_originals/, redacted copies in my/documents/,
-config my/documents/redaction.yaml (start from tool/examples/redaction.example.yaml).
+originals in docs/_originals/, redacted copies in docs/<category>/,
+config docs/redaction.yaml (start from tool/examples/redaction.example.yaml).
 Scan box positions are found with tool/scripts/measure_form.py --png.
 
 After writing, the output is always re-checked (IBAN / Steuer-ID / SV-Nr.
@@ -23,7 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from bewerbungsmappe.config import ConfigError, resolve_data_root
-from bewerbungsmappe.paths import ORIGINALS, documents_dir, originals_dir
+from bewerbungsmappe.paths import DOCS, ORIGINALS, documents_dir, originals_dir
 from bewerbungsmappe.profile_redaction import (
     RedactionConfig,
     RedactionConfigError,
@@ -37,7 +37,7 @@ def _default_config(docs: Path, src: Path) -> Path:
     for cand in (docs / "redaction.yaml", src / "redaction.yaml"):
         if cand.is_file():
             return cand
-    return docs / "redaction.yaml"   # not found -> clear error from load()
+    return docs / "redaction.yaml"   # not found -> clear error from load()  (= redaction_path)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -66,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
                 out = docs
                 if not src.is_dir():
                     print(f"error: no originals folder {src} — put your documents in "
-                          f"documents/{ORIGINALS}/<category>/ first", file=sys.stderr)
+                          f"{DOCS}/{ORIGINALS}/<category>/ first", file=sys.stderr)
                     return 2
                 cfg = RedactionConfig.load(a.config or _default_config(docs, src))
             else:

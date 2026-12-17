@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """Build a fillable template from a flat landlord PDF using a field spec.
 
-    python tool/scripts/build_form_template.py my/forms/<id>.fields.yaml <landlord-flat.pdf>
-        [--out PATH]        default: my/forms/<id>.pdf (next to the spec)
+    python tool/scripts/build_form_template.py docs/forms/<id>.fields.yaml <landlord-flat.pdf>
+        [--out PATH]        default: docs/forms/<id>.pdf (next to the spec)
         [--preview DIR]     also render PNGs with every widget labelled
-        [--check-mapping]   diff widget names against my/forms/<id>.mapping.yaml
+        [--check-mapping]   diff widget names against docs/forms/<id>.mapping.yaml
 
 Replaces the former per-landlord build_<x>_template.py scripts: everything
-form-specific is in my/forms/<id>.fields.yaml (see src/bewerbungsmappe/form_builder.py
+form-specific is in docs/forms/<id>.fields.yaml (see src/bewerbungsmappe/form_builder.py
 for the spec format). Typical loop when onboarding a new form:
 
     python tool/scripts/measure_form.py landlord.pdf --png /tmp/measure       # find coordinates
-    $EDITOR my/forms/<id>.fields.yaml                                         # place widgets
-    python tool/scripts/build_form_template.py my/forms/<id>.fields.yaml landlord.pdf --preview /tmp/prev
+    $EDITOR docs/forms/<id>.fields.yaml                                         # place widgets
+    python tool/scripts/build_form_template.py docs/forms/<id>.fields.yaml landlord.pdf --preview /tmp/prev
     # look at /tmp/prev/*.png, adjust, repeat
 
 Exit codes: 0 ok · 1 widgets missing / mapping drift · 2 usage error.

@@ -1,9 +1,9 @@
 # ─────────────────────────────────────────────────────────────────────────
 # Redaction config — SYNTHETIC EXAMPLE.
-# `bewerbungsmappe init` copies it to my/documents/redaction.yaml (gitignored:
+# `bewerbungsmappe init` copies it to docs/redaction.yaml (gitignored:
 # it records where personal numbers sit on your scans).
 # Used by: python tool/scripts/redact_profile.py
-# Paths are relative to my/documents/_originals/. Coordinates: PDF points,
+# Paths are relative to docs/_originals/. Coordinates: PDF points,
 # top-left origin — read them off `tool/scripts/measure_form.py <scan.pdf> --png DIR`.
 # ─────────────────────────────────────────────────────────────────────────
 

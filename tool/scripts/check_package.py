@@ -26,7 +26,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("pdf", type=Path)
     ap.add_argument("--profile", type=Path,
-                    help="profile.yaml for the ID-number check (default: my/profile.yaml if present)")
+                    help="profile.yaml for the ID-number check (default: docs/profile.yaml if present)")
     ap.add_argument("--pages", type=int, help="expected page count")
     ap.add_argument("--png", type=Path, metavar="DIR")
     a = ap.parse_args(argv)

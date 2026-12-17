@@ -29,7 +29,7 @@ Naming: `<landlord>_v1` (bump `v2` when the landlord changes the form; keep v1).
    layout. Pages marked "nicht zurücksenden" / info pages → leave them out with
    `keep_pages`.
 
-2. **Spec** `my/forms/<id>.fields.yaml` (format: docstring of
+2. **Spec** `docs/forms/<id>.fields.yaml` (format: docstring of
    `tool/src/bewerbungsmappe/form_builder.py`; `tool/tests/conftest.py::landlord_form` is a
    minimal working example).
    - underline field → `line: [x0, x1, y]` straight from UNDERLINES
@@ -43,13 +43,13 @@ Naming: `<landlord>_v1` (bump `v2` when the landlord changes the form; keep v1).
 
 3. **Build + look.**
    ```bash
-   .venv/bin/python tool/scripts/build_form_template.py my/forms/<id>.fields.yaml <form.pdf> \
+   .venv/bin/python tool/scripts/build_form_template.py docs/forms/<id>.fields.yaml <form.pdf> \
        --preview /tmp/<id>_preview
    ```
    Open every preview PNG: each red box shows its own name; checkboxes are ticked.
    Fix coordinates until nothing overlaps printed text or sits off its line.
 
-4. **Mapping** `my/forms/<id>.mapping.yaml` — start from
+4. **Mapping** `docs/forms/<id>.mapping.yaml` — start from
    `tool/templates/selbstauskunft/immoscout24_v1.mapping.yaml` (or a landlord mapping added earlier). Rules:
    - every field: `name`, verbatim German `label`, `page` (1-based), `tenant`,
      `source` (dotted path into `profile` / `apartment`, or `null` = always
@@ -64,9 +64,9 @@ Naming: `<landlord>_v1` (bump `v2` when the landlord changes the form; keep v1).
      `tool/examples/profile.example.yaml` (synthetic values), then ask the user for the
      real answers — never fill them yourself.
    ```bash
-   .venv/bin/python tool/scripts/build_form_template.py my/forms/<id>.fields.yaml <form.pdf> --check-mapping
-   .venv/bin/bewerbungsmappe inspect-template my/forms/<id>.pdf \
-       --mapping my/forms/<id>.mapping.yaml
+   .venv/bin/python tool/scripts/build_form_template.py docs/forms/<id>.fields.yaml <form.pdf> --check-mapping
+   .venv/bin/bewerbungsmappe inspect-template docs/forms/<id>.pdf \
+       --mapping docs/forms/<id>.mapping.yaml
    ```
    Both must report no drift.
 
@@ -76,14 +76,14 @@ Naming: `<landlord>_v1` (bump `v2` when the landlord changes the form; keep v1).
    `selbstauskunft_template: "<id>"` (or `haustierantrag_template`) in the
    apartment.yaml, `validate`, `create`, and have the user look at the filled pages.
 
-6. Everything stays in `my/forms/` (gitignored, never committed). Keep the
+6. Everything stays in `docs/forms/` (gitignored, never committed). Keep the
    landlord's original PDF next to it so the template can be rebuilt.
 
 ## B. Already-fillable form
 
 1. ```bash
    .venv/bin/python tool/scripts/fill_external_form.py fields <form_blanko.pdf> --id <id>
-   # → my/forms/<id>.mapping.yaml
+   # → docs/forms/<id>.mapping.yaml
    ```
    The skeleton lists every field with a guessed label and `source: null`.
 2. Edit the mapping exactly like A.4 (same rules, same formats). Fields with
@@ -92,9 +92,9 @@ Naming: `<landlord>_v1` (bump `v2` when the landlord changes the form; keep v1).
    Radio groups are reported and must be ticked by hand.
 3. ```bash
    .venv/bin/python tool/scripts/fill_external_form.py fill <form_blanko.pdf> \
-       --mapping my/forms/<id>.mapping.yaml \
-       --apartment my/applications/<app>/apartment.yaml
+       --mapping docs/forms/<id>.mapping.yaml \
+       --apartment applications/<app>/apartment.yaml
    ```
    → `<form>_ausgefuellt.pdf` next to the apartment.yaml. Relay the REVIEW labels
    and the "tick by hand" list. She checks, signs, saves `…_unterschrieben.pdf`.
-4. The mapping stays in `my/forms/` for the next application with this landlord.
+4. The mapping stays in `docs/forms/` for the next application with this landlord.

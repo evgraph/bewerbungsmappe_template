@@ -30,14 +30,14 @@ def test_resolve_data_root_missing(monkeypatch):
         resolve_data_root()
 
 
-def test_resolve_data_root_defaults_to_my(monkeypatch, tmp_path):
-    """With nothing configured, the repo's my/ folder is the data root."""
+def test_resolve_data_root_defaults_to_repo(monkeypatch, tmp_path):
+    """With nothing configured, the repo (holding docs/) is the data root."""
     monkeypatch.delenv("BEWERBUNGSMAPPE_DATA_ROOT", raising=False)
     monkeypatch.setattr("bewerbungsmappe.config.SETTINGS_PATH", tmp_path / "none.yaml")
-    my = tmp_path / "my"
-    my.mkdir()
-    monkeypatch.setattr("bewerbungsmappe.config.DEFAULT_DATA_ROOT", my)
-    assert resolve_data_root() == my
+    repo = tmp_path / "repo"
+    (repo / "docs").mkdir(parents=True)
+    monkeypatch.setattr("bewerbungsmappe.config.DEFAULT_DATA_ROOT", repo)
+    assert resolve_data_root() == repo
 
 
 def test_resolve_data_root_nonexistent_path():

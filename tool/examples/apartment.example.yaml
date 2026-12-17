@@ -1,7 +1,7 @@
 # ─────────────────────────────────────────────────────────────────────────
 # One apartment application — SYNTHETIC EXAMPLE.
 # Apartment-specific facts ONLY. No personal facts here (those live in the
-# profile). Copy to my/applications/<date>_<street>/apartment.yaml.
+# profile). Copy to applications/<date>_<street>/apartment.yaml.
 #
 # Nothing in the Begleitschreiben is invented: only reason_fit / highlights
 # written here may appear in the letter's "why this apartment" paragraph.

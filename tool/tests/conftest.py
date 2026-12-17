@@ -108,12 +108,12 @@ def _make_acroform_pdf(path: Path, field_names: list[str]) -> None:
 @pytest.fixture
 def synthetic_root(tmp_path: Path) -> Path:
     root = tmp_path / "nas"
-    (root / "documents" / "passports").mkdir(parents=True)
-    (root / "documents" / "schufa").mkdir(parents=True)
-    (root / "documents" / "mietschuldenfreiheit").mkdir(parents=True)
-    (root / "documents" / "payslips" / "erika").mkdir(parents=True)
-    (root / "documents" / "payslips" / "max").mkdir(parents=True)
-    (root / "forms").mkdir(parents=True)
+    (root / "docs" / "passports").mkdir(parents=True)
+    (root / "docs" / "schufa").mkdir(parents=True)
+    (root / "docs" / "mietschuldenfreiheit").mkdir(parents=True)
+    (root / "docs" / "payslips" / "erika").mkdir(parents=True)
+    (root / "docs" / "payslips" / "max").mkdir(parents=True)
+    (root / "docs" / "forms").mkdir(parents=True)
 
     # Profile
     profile = {
@@ -138,23 +138,23 @@ def synthetic_root(tmp_path: Path) -> Path:
         "household": {"einziehende_personen": 2, "haustiere": ""},
         "obligations": {"teilzahlungen_eur": 0, "darlehen_eur": 0, "sonstige_eur": 0},
     }
-    (root / "profile.yaml").write_text(yaml.safe_dump(profile))
+    (root / "docs" / "profile.yaml").write_text(yaml.safe_dump(profile))
 
     # Synthetic fillable Selbstauskunft (forms/selbstauskunft.pdf)
-    _make_acroform_pdf(root / "forms" / "selbstauskunft.pdf", SYNTHETIC_FIELDS)
+    _make_acroform_pdf(root / "docs" / "forms" / "selbstauskunft.pdf", SYNTHETIC_FIELDS)
 
     # Source documents
-    _blank_pdf(root / "documents" / "schufa" / "SCHUFA_Erika.pdf", pages=2)
-    _blank_pdf(root / "documents" / "schufa" / "SCHUFA_Max.pdf", pages=2)
+    _blank_pdf(root / "docs" / "schufa" / "SCHUFA_Erika.pdf", pages=2)
+    _blank_pdf(root / "docs" / "schufa" / "SCHUFA_Max.pdf", pages=2)
     _blank_pdf(
-        root / "documents" / "mietschuldenfreiheit" / "mietschuldenfreiheit.pdf", pages=1
+        root / "docs" / "mietschuldenfreiheit" / "mietschuldenfreiheit.pdf", pages=1
     )
-    _blank_pdf(root / "documents" / "passports" / "Erika_ID.pdf", pages=1)
-    _blank_pdf(root / "documents" / "passports" / "Max_ID.pdf", pages=1)
+    _blank_pdf(root / "docs" / "passports" / "Erika_ID.pdf", pages=1)
+    _blank_pdf(root / "docs" / "passports" / "Max_ID.pdf", pages=1)
 
     for d in ("2026-06-24", "2026-07-23", "2026-08-24"):
-        _blank_pdf(root / "documents" / "payslips" / "erika" / f"Payslip_{d}.pdf")
-        _blank_pdf(root / "documents" / "payslips" / "max" / f"Payslip_{d}.pdf")
+        _blank_pdf(root / "docs" / "payslips" / "erika" / f"Payslip_{d}.pdf")
+        _blank_pdf(root / "docs" / "payslips" / "max" / f"Payslip_{d}.pdf")
 
     return root
 

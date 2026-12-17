@@ -1,6 +1,6 @@
 # ─────────────────────────────────────────────────────────────────────────
 # AUTHORITATIVE tenant profile — SYNTHETIC EXAMPLE DATA ONLY.
-# The real profile lives at  my/profile.yaml  (bewerbungsmappe init) and is NEVER
+# The real profile lives at  docs/profile.yaml  (bewerbungsmappe init) and is NEVER
 # committed. Copy this file there and replace with your verified values.
 #
 # A missing value = leave the key out (or null). Never put a placeholder like
@@ -38,7 +38,7 @@ tenants:
     nettoeinkommen_eur: 4200
     unterschrift_name: "E. Muster"
     # Document discovery
-    payslip_dir: "erika"                  # my/documents/payslips/<payslip_dir>/
+    payslip_dir: "erika"                  # docs/payslips/<payslip_dir>/
     payslip_count: 3
     doc_slug: "erika"                     # matches SCHUFA_<slug>, Passport_<slug>, …
     # Yes/no legal declarations — answer each PERSONALLY.
@@ -111,7 +111,7 @@ household:
   aktueller_vermieter_kontakt: "vermieterin@example.com"     # MUREK: Telefon oder E-Mail
   # Dog details for pet-permission requests (e.g. MUREK Antrag Haustierhaltung).
   # MUST be nested under `household:`. Omit the block if there is no dog.
-  # Photo + Tierhalterhaftpflicht proof go in  my/documents/haustier/
+  # Photo + Tierhalterhaftpflicht proof go in  docs/haustier/
   hund:
     anzahl: 1
     name: "Bello"

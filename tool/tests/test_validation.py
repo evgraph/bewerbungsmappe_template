@@ -7,12 +7,12 @@ from bewerbungsmappe.validation import validate_all
 
 
 def _inputs(synthetic_root, apartment_yaml, mapping_path):
-    prof = load_profile(synthetic_root / "profile.yaml")
+    prof = load_profile(synthetic_root / "docs" / "profile.yaml")
     apt = load_apartment(apartment_yaml)
     manifest = build_manifest(apt, synthetic_root, prof)
     mapping = Mapping.load(mapping_path)
     template = (
-        synthetic_root / "forms" / "selbstauskunft.pdf"
+        synthetic_root / "docs" / "forms" / "selbstauskunft.pdf"
     )
     output = apartment_yaml.parent / "package" / apt.output_filename
     return prof, apt, manifest, mapping, template, output
@@ -28,7 +28,7 @@ def test_validation_passes_on_complete_root(synthetic_root, apartment_yaml, mapp
 
 
 def test_missing_schufa_is_error(synthetic_root, apartment_yaml, mapping_path):
-    for p in (synthetic_root / "documents" / "schufa").glob("*.pdf"):
+    for p in (synthetic_root / "docs" / "schufa").glob("*.pdf"):
         p.unlink()
     prof, apt, manifest, mapping, template, output = _inputs(
         synthetic_root, apartment_yaml, mapping_path

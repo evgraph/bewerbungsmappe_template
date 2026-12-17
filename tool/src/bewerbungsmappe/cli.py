@@ -22,6 +22,10 @@ from .manifest import build_manifest
 from .merge import AssemblySection, OutputExistsError, assemble
 from .paths import (
     APPLICATIONS,
+    DOCS,
+    REDACTION_FILE,
+    applications_dir,
+    redaction_path,
     BUILTIN_FORMS_DIR,
     DEFAULT_DATA_ROOT,
     DEFAULT_SELBSTAUSKUNFT_PDF,
@@ -51,7 +55,7 @@ DEFAULT_MAPPING = BUILTIN_FORMS_DIR / f"{DEFAULT_TEMPLATE_ID}.mapping.yaml"
 
 def _mapping_for(apt, root: Path | None) -> Path:
     """The Selbstauskunft mapping for this application: the one named in the
-    apartment config (looked up in my/forms/, then the built-ins), else the
+    apartment config (looked up in docs/forms/, then the built-ins), else the
     generic ImmoScout24 one."""
     tid = getattr(apt, "selbstauskunft_template", None) or DEFAULT_TEMPLATE_ID
     path = find_form_file(root, f"{tid}.mapping.yaml")
@@ -65,7 +69,7 @@ def _mapping_for(apt, root: Path | None) -> Path:
 
 def _pet_form(apt, root: Path | None) -> tuple[Mapping, Path] | None:
     """(mapping, fillable template) for the pet-permission request, when the
-    application enables `haustierantrag`. Both live in my/forms/ as
+    application enables `haustierantrag`. Both live in docs/forms/ as
     <haustierantrag_template>.pdf / .mapping.yaml."""
     if not apt.documents.haustierantrag:
         return None
@@ -133,10 +137,10 @@ def init(
         None, "--tenant", help="Applicant first name, once per applicant (folder slugs)."
     ),
     data_root: Path | None = typer.Option(
-        None, help="Where to create it (default: my/ in the repo, or $BEWERBUNGSMAPPE_DATA_ROOT)."
+        None, help="Folder to create docs/ and applications/ in (default: the repo, or $BEWERBUNGSMAPPE_DATA_ROOT)."
     ),
 ):
-    """Create your personal folder (my/) with its layout and starter files.
+    """Create your folders (docs/, applications/) with their layout and starter files.
 
     Never overwrites anything that already exists."""
     import os
@@ -170,7 +174,7 @@ def init(
             mk(base / cat)
         for slug in slugs:
             mk(base / "payslips" / slug)
-    for d in (forms_dir(root), root / APPLICATIONS):
+    for d in (forms_dir(root), applications_dir(root)):
         mk(d)
 
     prof = profile_path(root)
@@ -180,11 +184,11 @@ def init(
         for old, new in zip(("erika", "max"), slugs):
             text = re.sub(rf'(payslip_dir|doc_slug): "{old}"', rf'\1: "{new}"', text)
         prof.write_text(text)
-        made.append(PROFILE_FILE + "  (from the example — replace every value with yours)")
-    red = documents_dir(root) / "redaction.yaml"
+        made.append(f"{DOCS}/{PROFILE_FILE}  (from the example — replace every value with yours)")
+    red = redaction_path(root)
     if not red.exists():
         shutil.copy(EXAMPLES_DIR / "redaction.example.yaml", red)
-        made.append("documents/redaction.yaml  (from the example)")
+        made.append(f"{DOCS}/{REDACTION_FILE}  (from the example)")
 
     typer.echo(f"data folder: {root}")
     for m in made:
@@ -193,10 +197,10 @@ def init(
         typer.echo("  (everything already there — nothing changed)")
     typer.echo(
         "\nnext:\n"
-        f"  1. fill in {PROFILE_FILE}\n"
-        f"  2. originals into documents/_originals/<category>/, then "
+        f"  1. fill in {DOCS}/{PROFILE_FILE}\n"
+        f"  2. originals into {DOCS}/_originals/<category>/, then "
         "python tool/scripts/redact_profile.py\n"
-        f"  3. ImmoScout24 Selbstauskunft PDF -> {FORMS}/{DEFAULT_SELBSTAUSKUNFT_PDF}, then "
+        f"  3. ImmoScout24 Selbstauskunft PDF -> {DOCS}/{FORMS}/{DEFAULT_SELBSTAUSKUNFT_PDF}, then "
         "bewerbungsmappe inspect-template\n"
         f"  4. one folder per flat: {APPLICATIONS}/<date>_<street>/apartment.yaml"
     )
@@ -426,7 +430,7 @@ def list_documents(
 @app.command("inspect-template")
 def inspect_template_cmd(
     template: Path = typer.Argument(
-        None, help="PDF to inspect (default: my/forms/selbstauskunft.pdf)."
+        None, help="PDF to inspect (default: docs/forms/selbstauskunft.pdf)."
     ),
     mapping: Path | None = typer.Option(DEFAULT_MAPPING, help="Mapping to diff against."),
 ):

@@ -108,7 +108,7 @@ def test_mapping_loads(mapping_path):
 
 def test_resolve_required_present(mapping_path, synthetic_root, apartment_yaml):
     m = Mapping.load(mapping_path)
-    prof = load_profile(synthetic_root / "profile.yaml")
+    prof = load_profile(synthetic_root / "docs" / "profile.yaml")
     apt = load_apartment(apartment_yaml)
     res = resolve_values(m, {"profile": prof, "apartment": apt})
     # names + income are required and present
@@ -120,7 +120,7 @@ def test_resolve_required_present(mapping_path, synthetic_root, apartment_yaml):
 def test_unknown_value_stays_blank(mapping_path, synthetic_root, apartment_yaml):
     """A missing optional (familienstand) must NOT be coerced to text."""
     m = Mapping.load(mapping_path)
-    prof = load_profile(synthetic_root / "profile.yaml")
+    prof = load_profile(synthetic_root / "docs" / "profile.yaml")
     apt = load_apartment(apartment_yaml)
     res = resolve_values(m, {"profile": prof, "apartment": apt})
     assert "Familienstand ledig verheiratet" in res.blanks
@@ -129,7 +129,7 @@ def test_unknown_value_stays_blank(mapping_path, synthetic_root, apartment_yaml)
 
 def test_missing_required_detected(mapping_path, synthetic_root, apartment_yaml):
     m = Mapping.load(mapping_path)
-    prof = load_profile(synthetic_root / "profile.yaml")
+    prof = load_profile(synthetic_root / "docs" / "profile.yaml")
     prof.tenants["t1"].nettoeinkommen_eur = None  # required
     apt = load_apartment(apartment_yaml)
     res = resolve_values(m, {"profile": prof, "apartment": apt})
@@ -141,9 +141,9 @@ def test_fill_synthetic_template(mapping_path, synthetic_root, apartment_yaml, t
     from pypdf import PdfReader
 
     m = Mapping.load(mapping_path)
-    prof = load_profile(synthetic_root / "profile.yaml")
+    prof = load_profile(synthetic_root / "docs" / "profile.yaml")
     apt = load_apartment(apartment_yaml)
-    template = synthetic_root / "forms" / "selbstauskunft.pdf"
+    template = synthetic_root / "docs" / "forms" / "selbstauskunft.pdf"
     out = tmp_path / "filled.pdf"
     fill_selbstauskunft(template, m, {"profile": prof, "apartment": apt}, out)
 
@@ -154,7 +154,7 @@ def test_fill_synthetic_template(mapping_path, synthetic_root, apartment_yaml, t
 
 def test_inspect_no_drift_when_template_matches(mapping_path, synthetic_root):
     m = Mapping.load(mapping_path)
-    template = synthetic_root / "forms" / "selbstauskunft.pdf"
+    template = synthetic_root / "docs" / "forms" / "selbstauskunft.pdf"
     insp = inspect_template(template, m)
     # synthetic template mirrors the full mapping -> no drift
     assert not insp.has_drift, (insp.mapped_not_in_template, insp.template_not_in_mapping)
@@ -263,7 +263,7 @@ def test_inspect_detects_drift_when_field_removed(mapping_path, synthetic_root):
     """Removing a widget from the template must be reported as drift."""
 
     m = Mapping.load(mapping_path)
-    template = synthetic_root / "forms" / "selbstauskunft.pdf"
+    template = synthetic_root / "docs" / "forms" / "selbstauskunft.pdf"
     insp = inspect_template(template, m)
     assert not insp.has_drift
     # Now shrink the expected count and confirm count mismatch is caught

@@ -5,7 +5,7 @@ Many landlords hand out Selbstauskunft / pet-permission forms as flat PDFs
 (`selbstauskunft.fill_selbstauskunft`) writes into AcroForm widgets, so a flat
 form first needs real widgets stamped at measured coordinates.
 
-Everything form-specific lives in a field spec, ``my/forms/<id>.fields.yaml``::
+Everything form-specific lives in a field spec, ``docs/forms/<id>.fields.yaml``::
 
     form: murek_v1
     description: MUREK Group "Mietantrag mit Mieterselbstauskunft", Stand 11/2024
@@ -27,7 +27,7 @@ Geometry (PDF points, top-left origin, as reported by scripts/measure_form.py):
   on a printed "☐" / "[ ]" glyph.
 
 Widget names must match the ``name:`` keys of the form's
-``my/forms/<id>.mapping.yaml``.
+``docs/forms/<id>.mapping.yaml``.
 
 This is a BUILD-TIME helper (PyMuPDF). The runtime filler stays pure-pypdf.
 """

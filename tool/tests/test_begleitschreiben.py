@@ -10,7 +10,7 @@ TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
 
 
 def test_content_uses_only_given_facts(synthetic_root, apartment_yaml):
-    prof = load_profile(synthetic_root / "profile.yaml")
+    prof = load_profile(synthetic_root / "docs" / "profile.yaml")
     apt = load_apartment(apartment_yaml)
     content = build_content(prof, apt)
     joined = " ".join(content.paragraphs)
@@ -19,7 +19,7 @@ def test_content_uses_only_given_facts(synthetic_root, apartment_yaml):
 
 
 def test_optional_paragraph_omitted_without_data(synthetic_root, apartment_yaml):
-    prof = load_profile(synthetic_root / "profile.yaml")
+    prof = load_profile(synthetic_root / "docs" / "profile.yaml")
     apt = load_apartment(apartment_yaml)
     apt.reason_fit = None
     apt.highlights = []
@@ -28,7 +28,7 @@ def test_optional_paragraph_omitted_without_data(synthetic_root, apartment_yaml)
 
 
 def test_render_produces_readable_pdf(synthetic_root, apartment_yaml, tmp_path):
-    prof = load_profile(synthetic_root / "profile.yaml")
+    prof = load_profile(synthetic_root / "docs" / "profile.yaml")
     apt = load_apartment(apartment_yaml)
     out = tmp_path / "letter.pdf"
     render(prof, apt, out, TEMPLATES)

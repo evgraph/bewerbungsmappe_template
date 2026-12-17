@@ -6,7 +6,7 @@ description: Turn a flat listing (exposé PDF, portal link or landlord e-mail) i
 # New flat application
 
 Goal: one ordered, verified PDF for one flat, built only from stated facts.
-Personal facts live once in `my/profile.yaml`; this skill only
+Personal facts live once in `docs/profile.yaml`; this skill only
 ever writes **apartment** facts.
 
 ## Ground rules (from the project — do not bend)
@@ -20,18 +20,18 @@ ever writes **apartment** facts.
   chat or logs. Talk about fields by name.
 - **Don't open personal PDFs/scans visually** (passports, payslips, SCHUFA) unless
   the user asks. Blank landlord forms and exposés are fine to look at.
-- Work on the user's computer, in `my/`; don't upload personal files anywhere.
+- Work on the user's computer, in `docs/` and `applications/`; don't upload personal files anywhere.
 
 ## Setup
 
 ```bash
-cd <repo>                          # this repository; your data is in my/ (see my/README.md)
+cd <repo>                          # this repository; data in docs/ + applications/ (see their READMEs)
 BM=".venv/bin/bewerbungsmappe"     # or `bewerbungsmappe` if installed
 ```
 
 ## Steps
 
-1. **Folder.** `my/applications/<YYYY-MM-DD>_<street-slug>/` (date = today, slug like
+1. **Folder.** `applications/<YYYY-MM-DD>_<street-slug>/` (date = today, slug like
    `musterallee-10`). Save the exposé / form PDFs from the landlord there.
 
 2. **apartment.yaml.** Start from `tool/examples/apartment.example.yaml`. Header comment
@@ -50,8 +50,8 @@ BM=".venv/bin/bewerbungsmappe"     # or `bewerbungsmappe` if installed
 
    | Situation | Do |
    |---|---|
-   | No landlord form asked for (most portal listings) | default **ImmoScout24** form — nothing to set; it is read from `my/forms/selbstauskunft.pdf` (see the repo README) |
-   | Landlord already added before (`my/forms/<id>.mapping.yaml` exists) | `selbstauskunft_template: "<id>"` |
+   | No landlord form asked for (most portal listings) | default **ImmoScout24** form — nothing to set; it is read from `docs/forms/selbstauskunft.pdf` (see the repo README) |
+   | Landlord already added before (`docs/forms/<id>.mapping.yaml` exists) | `selbstauskunft_template: "<id>"` |
    | Landlord sent their **own form, flat PDF** | run skill **add-landlord-form** (flat branch), then as above |
    | Landlord sent their **own fillable form** | skill **add-landlord-form** (fillable branch) → `tool/scripts/fill_external_form.py fill …`; the user signs it as `…_unterschrieben.pdf`; set `selbstauskunft: false` and put the signed form first |
 
@@ -98,8 +98,8 @@ BM=".venv/bin/bewerbungsmappe"     # or `bewerbungsmappe` if installed
 
 7. **Final check.**
    ```bash
-   .venv/bin/python tool/scripts/check_package.py my/applications/<flat>/package/<file>.pdf \
-       --png my/applications/<flat>/package/_check
+   .venv/bin/python tool/scripts/check_package.py applications/<flat>/package/<file>.pdf \
+       --png applications/<flat>/package/_check
    ```
    Any ERROR → stop and fix (usually an unredacted source → redact-documents).
    Footer-IBAN warnings on a landlord's form are expected. Tell the user where the

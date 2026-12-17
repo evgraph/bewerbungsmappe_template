@@ -5,12 +5,12 @@ description: Produce and verify redacted copies of the personal documents the Be
 
 # Redact documents
 
-Layout (all inside `my/`, gitignored — see `my/README.md`):
+Layout (all inside `docs/`, gitignored — see `docs/README.md`):
 
 ```
-my/documents/_originals/<category>/…   unredacted originals (never selected for a package)
-my/documents/redaction.yaml            what to do with each original
-my/documents/<category>/…              redacted copies — what packages are built from
+docs/_originals/<category>/…   unredacted originals (never selected for a package)
+docs/redaction.yaml            what to do with each original
+docs/<category>/…              redacted copies — what packages are built from
 ```
 
 Any folder whose name contains "original" is excluded from package building.
@@ -20,16 +20,16 @@ Any folder whose name contains "original" is excluded from package building.
 - Never print a number you are removing. Scripts report file/page and counts only.
 - Don't look at ID scans or payslips unless the user agrees — for box positions,
   either they read coordinates off the grid PNG, or they explicitly OK you viewing it.
-- `redaction.yaml` reveals where numbers sit on their scans — it stays in `my/`.
+- `redaction.yaml` reveals where numbers sit on their scans — it stays in `docs/`.
 
 ## Steps
 
-1. **Put originals in place.** New file → `my/documents/_originals/<category>/`
+1. **Put originals in place.** New file → `docs/_originals/<category>/`
    with the naming the package expects (`Payslip_YYYY-MM-DD.pdf` under
    `payslips/<name>/`, `SCHUFA_<Name>.pdf`, `Passport_<Name>.pdf`, …).
    Non-PDF scans (JPG) → convert to PDF first.
 
-2. **Config** `my/documents/redaction.yaml` (`bewerbungsmappe init` copies it from
+2. **Config** `docs/redaction.yaml` (`bewerbungsmappe init` copies it from
    `tool/examples/redaction.example.yaml`).
    - `text_redact`: globs for text PDFs (payslips, bank/Umsatz proofs) — real text
      removal of full IBANs (last 4 kept), Steuer-IDs, SV-Nr.; extra `patterns` if
@@ -46,8 +46,8 @@ Any folder whose name contains "original" is excluded from package building.
    ```bash
    .venv/bin/python tool/scripts/redact_profile.py
    ```
-   (defaults: `my/documents/_originals` → `my/documents`, config
-   `my/documents/redaction.yaml`). Prints one line per file (scan / text / copy /
+   (defaults: `docs/_originals` → `docs`, config
+   `docs/redaction.yaml`). Prints one line per file (scan / text / copy /
    SKIP), then re-verifies the output: exit 1 on any readable full IBAN, Steuer-ID,
    SV-Nr., or a scan that still has a text layer. `note …` lines (IBAN in a
    letterhead footer — the insurer's / bank's own) are informational.
@@ -60,7 +60,7 @@ Any folder whose name contains "original" is excluded from package building.
    --overwrite` for any application still to be sent, then
    `tool/scripts/check_package.py`. To audit old packages:
    ```bash
-   for f in my/applications/*/package/*.pdf; do .venv/bin/python tool/scripts/check_package.py "$f" | tail -1; done
+   for f in applications/*/package/*.pdf; do .venv/bin/python tool/scripts/check_package.py "$f" | tail -1; done
    ```
 
 Verify only (e.g. after adding files by hand):

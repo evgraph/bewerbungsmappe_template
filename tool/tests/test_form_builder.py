@@ -13,7 +13,7 @@ from bewerbungsmappe.form_builder import (
 from bewerbungsmappe.paths import DEFAULT_DATA_ROOT, forms_dir
 from bewerbungsmappe.selbstauskunft import Mapping
 
-# The landlord forms YOU added under my/forms/ (none in a fresh clone).
+# The landlord forms YOU added under docs/forms/ (none in a fresh clone).
 SPECS = sorted(forms_dir(DEFAULT_DATA_ROOT).glob("*.fields.yaml"))
 
 

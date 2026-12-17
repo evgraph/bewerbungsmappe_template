@@ -1,11 +1,11 @@
 """Build redacted copies of the profile documents, driven by a redaction file.
 
-Unredacted originals live in ``documents/_originals/`` (any folder whose name
+Unredacted originals live in ``docs/_originals/`` (any folder whose name
 contains "original" is never selected for a package). This module writes the
-redacted copies the packages are built from into ``documents/`` — same sub-paths.
+redacted copies the packages are built from into ``docs/`` — same sub-paths.
 
 What happens to each PDF under the originals folder is decided by
-``redaction.yaml`` (kept next to the originals, NEVER committed — it records
+``docs/redaction.yaml`` (NEVER committed — it records
 where personal numbers sit on your scans)::
 
     scans:                      # scanned IDs: draw boxes, then flatten to one image
@@ -38,6 +38,7 @@ from typing import Any
 
 import yaml
 
+from .paths import NON_DOCUMENT_FOLDERS
 from .redact import find_iban_spans, mask_iban
 
 FOOTER_FRACTION = 0.88   # IBANs below this page-height share are letterhead footers
@@ -98,7 +99,10 @@ class RedactionConfig:
 
 
 def _is_original_dir(rel: Path) -> bool:
-    return any("original" in part.lower() for part in rel.parts[:-1])
+    """Skipped when walking docs/: originals folders and docs/forms/."""
+    return any(
+        "original" in part.lower() or part in NON_DOCUMENT_FOLDERS for part in rel.parts[:-1]
+    )
 
 
 def flatten_scan(src: Path, dst: Path, boxes: list[dict[str, Any]], dpi: int) -> int:

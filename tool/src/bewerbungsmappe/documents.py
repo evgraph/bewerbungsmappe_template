@@ -12,6 +12,8 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .paths import NON_DOCUMENT_FOLDERS
+
 # Category keys used across config, resolver and merge.
 #
 # Two styles coexist:
@@ -268,4 +270,6 @@ class DocumentResolver:
             # unredacted originals live in documents/_originals/ (or original/,
             # originals/, …) — never send them
             and not any("original" in part.lower() for part in p.relative_to(root).parts[:-1])
+            # docs/forms/ holds blank and built forms, never package documents
+            and not any(part in NON_DOCUMENT_FOLDERS for part in p.relative_to(root).parts[:-1])
         ]

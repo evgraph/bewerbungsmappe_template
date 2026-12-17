@@ -6,7 +6,7 @@ table cells and checkbox glyphs with their coordinates.
                                               [--png DIR] [--dpi 110]
 
 Prints, per page (PDF points, top-left origin — the same convention as
-my/forms/*.fields.yaml):
+docs/forms/*.fields.yaml):
 
 * TEXT LINES  — each printed line with its bbox (find the labels),
 * UNDERLINES  — horizontal rules ``x0..x1 @ y`` → use as ``line: [x0, x1, y]``,

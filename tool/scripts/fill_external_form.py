@@ -5,13 +5,13 @@ Step 1 — see what the form asks and write a starting mapping:
 
     python tool/scripts/fill_external_form.py fields <form.pdf>
     python tool/scripts/fill_external_form.py fields <form.pdf> --id <landlord>_v1
-        → writes the skeleton mapping my/forms/<landlord>_v1.mapping.yaml
+        → writes the skeleton mapping docs/forms/<landlord>_v1.mapping.yaml
 
 Step 2 — edit the mapping (point fields at profile/apartment paths), then fill:
 
     python tool/scripts/fill_external_form.py fill <form.pdf> \\
-        --mapping my/forms/<landlord>_v1.mapping.yaml \\
-        --apartment my/applications/<id>/apartment.yaml \\
+        --mapping docs/forms/<landlord>_v1.mapping.yaml \\
+        --apartment applications/<id>/apartment.yaml \\
         [--data-root DIR] [--out FILE] [--overwrite]
 
 The filled form defaults to ``<form-stem>_ausgefuellt.pdf`` next to the
@@ -127,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
     f = sub.add_parser("fields", help="list fields, optionally write a skeleton mapping")
     f.add_argument("pdf", type=Path)
     f.add_argument("--mapping-out", type=Path)
-    f.add_argument("--id", help="template id, e.g. acme_v1 (writes my/forms/<id>.mapping.yaml)")
+    f.add_argument("--id", help="template id, e.g. acme_v1 (writes docs/forms/<id>.mapping.yaml)")
     f.add_argument("--data-root", type=Path)
     f.add_argument("--overwrite", action="store_true")
     g = sub.add_parser("fill", help="fill the form from profile + apartment")

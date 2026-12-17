@@ -25,9 +25,9 @@ apartment-specific facts. This satisfies the "no duplicated fact" requirement
 and keeps corrections single-point.
 
 ### Data-root layout & per-tenant payslips
-Source documents are discovered only under `my/documents/{passports,
+Source documents are discovered only under `docs/{passports,
 schufa,payslips/<tenant>,mietschuldenfreiheit,…}/`; the default form is
-`my/forms/selbstauskunft.pdf`. The layout is defined in one place,
+`docs/forms/selbstauskunft.pdf`. The layout is defined in one place,
 `tool/src/bewerbungsmappe/paths.py`.
 Each tenant's payslip folder (`payslip_dir`) and required period count
 (`payslip_count`) are set in their profile entry, so a recently started job can

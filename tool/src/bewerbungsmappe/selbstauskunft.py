@@ -1,6 +1,6 @@
 """Deterministic Selbstauskunft filling from a reviewed field mapping.
 
-The mapping (tool/templates/selbstauskunft/ or my/forms/*.mapping.yaml) is authoritative. For
+The mapping (tool/templates/selbstauskunft/ or docs/forms/*.mapping.yaml) is authoritative. For
 each field we resolve an explicit source value, apply an explicit formatter,
 and write it into the AcroForm. Nothing is inferred; an unresolved value is
 left blank (never coerced to "Nein"/0/"").
