@@ -14,7 +14,7 @@ def _inputs(synthetic_root, apartment_yaml, mapping_path):
     template = (
         synthetic_root / "forms" / "selbstauskunft.pdf"
     )
-    output = synthetic_root / "output" / apt.application_id / apt.output_filename
+    output = apartment_yaml.parent / "package" / apt.output_filename
     return prof, apt, manifest, mapping, template, output
 
 

@@ -13,13 +13,13 @@ ever writes **apartment** facts.
 
 - **Nothing invented.** Every value in `apartment.yaml` comes from the exposé,
   the listing or the landlord's message. Unknown → leave the key out and list it
-  under "CONFIRM before sending". `reason_fit` / `highlights` only with her words.
+  under "CONFIRM before sending". `reason_fit` / `highlights` only with the user's words.
 - **Blanks stay blank.** Never fill a yes/no declaration, a previous landlord or
   a termination reason that the profile doesn't hold explicitly.
 - **Never print personal values** (IDs, IBAN, Steuer-ID, income, birth data) in
   chat or logs. Talk about fields by name.
 - **Don't open personal PDFs/scans visually** (passports, payslips, SCHUFA) unless
-  she asks. Blank landlord forms and exposés are fine to look at.
+  the user asks. Blank landlord forms and exposés are fine to look at.
 - Work on the user's computer, in `my/`; don't upload personal files anywhere.
 
 ## Setup
@@ -43,7 +43,7 @@ BM=".venv/bin/bewerbungsmappe"     # or `bewerbungsmappe` if installed
    `nettokaltmiete_eur`, `betriebskosten_eur`, `heizkosten_eur`,
    `gesamtmiete_eur`, `kaution_eur`, `besichtigt`, `besichtigung_details`,
    `ort`, `output_filename` (`Bewerbungsmappe_<Street-Nr>_<Surnames>.pdf`), `notes`.
-   Leave `datum` unset when she signs by hand (date fields stay blank).
+   Leave `datum` unset when the user signs by hand (date fields stay blank).
    End with a `# CONFIRM before sending:` list of what the listing didn't say.
 
 3. **Which Selbstauskunft?**
@@ -66,7 +66,7 @@ BM=".venv/bin/bewerbungsmappe"     # or `bewerbungsmappe` if installed
    ```yaml
    order_preset: per_tenant_blocks
    documents:
-     begleitschreiben: false        # true only if she wants a cover letter
+     begleitschreiben: false        # true only if the user wants a cover letter
      selbstauskunft: true
      schufa: false                  # combined variants off …
      id_copies: false
@@ -89,23 +89,23 @@ BM=".venv/bin/bewerbungsmappe"     # or `bewerbungsmappe` if installed
 
 5. **Validate.** `$BM validate <apartment.yaml>` then `$BM list-documents <apartment.yaml>`.
    Errors block; fix the cause (missing file, payslip month gap, missing required
-   profile field — ask her for the value, never guess). If payslips are older than
+   profile field — ask the user for the value, never guess). If payslips are older than
    ~6 weeks, ask whether new ones exist → skill **redact-documents** first.
 
-6. **Create.** `$BM create <apartment.yaml>` (add `--overwrite` only when she
-   asked to regenerate). Copy every `REVIEW …` line into the chat as a short
-   checklist (labels only) and get her OK — these carry legal weight.
+6. **Create.** `$BM create <apartment.yaml>` → `package/` next to the
+   apartment.yaml (add `--overwrite` only when the user asked to regenerate).
+   Copy every `REVIEW …` line into the chat as a short checklist (labels only) and get the user's OK — these carry legal weight.
 
 7. **Final check.**
    ```bash
-   .venv/bin/python tool/scripts/check_package.py my/output/<id>/<file>.pdf \
-       --png my/output/<id>/_check
+   .venv/bin/python tool/scripts/check_package.py my/applications/<flat>/package/<file>.pdf \
+       --png my/applications/<flat>/package/_check
    ```
    Any ERROR → stop and fix (usually an unredacted source → redact-documents).
-   Footer-IBAN warnings on a landlord's form are expected. Tell her where the
-   contact sheets are; she does the visual pass.
+   Footer-IBAN warnings on a landlord's form are expected. Tell the user where the
+   contact sheets are; they do the visual pass.
 
-8. **Hand-off.** Tell her the output path and the CONFIRM list. If she wants an
+8. **Hand-off.** Tell the user the package path and the CONFIRM list. If they want an
    e-mail to the landlord, draft it (don't send) with the PDF name and the
    viewing reference.
 
@@ -116,4 +116,4 @@ BM=".venv/bin/bewerbungsmappe"     # or `bewerbungsmappe` if installed
 ## Done when
 
 `validate` clean · package created · REVIEW items confirmed · `check_package` OK ·
-she knows the CONFIRM list and the file path.
+the user knows the CONFIRM list and the package path.

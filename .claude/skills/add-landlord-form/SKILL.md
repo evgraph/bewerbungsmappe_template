@@ -74,7 +74,7 @@ Naming: `<landlord>_v1` (bump `v2` when the landlord changes the form; keep v1).
    automatically rebuilds every spec against its committed template and checks
    that every mapped field has a widget. Then a real dry run: set
    `selbstauskunft_template: "<id>"` (or `haustierantrag_template`) in the
-   apartment.yaml, `validate`, `create`, and have her look at the filled pages.
+   apartment.yaml, `validate`, `create`, and have the user look at the filled pages.
 
 6. Everything stays in `my/forms/` (gitignored, never committed). Keep the
    landlord's original PDF next to it so the template can be rebuilt.

@@ -21,8 +21,8 @@ from .profile import Profile
 GENERATED = {"begleitschreiben", "selbstauskunft", "haustierantrag"}
 
 # Default filename conventions (case-insensitive). All discovery happens under
-# <data_root>/documents/ (see paths.py) — never in applications/, forms/ or
-# output/, and never in documents/_originals/ (unredacted):
+# <data_root>/documents/ (see paths.py) — never in applications/ or forms/,
+# and never in documents/_originals/ (unredacted):
 #   schufa/, mietschuldenfreiheit/, passports/, payslips/<tenant>/, …
 # Adjust here (or via future config) without touching code elsewhere.
 CONVENTIONS = {

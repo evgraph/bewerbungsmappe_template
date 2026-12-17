@@ -18,7 +18,7 @@ def test_validate_then_create(synthetic_root, apartment_yaml, monkeypatch):
     r = runner.invoke(app, ["create", str(apartment_yaml)])
     assert r.exit_code == 0, r.output
 
-    out = synthetic_root / "output" / "test-app" / "Bewerbungsmappe.pdf"
+    out = apartment_yaml.parent / "package" / "Bewerbungsmappe.pdf"
     assert out.is_file()
 
     reader = PdfReader(str(out))

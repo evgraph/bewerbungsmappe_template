@@ -34,7 +34,7 @@ from .paths import (
     find_form_file,
     forms_dir,
     originals_dir,
-    output_dir,
+    package_dir,
     profile_path,
 )
 from .profile import load_profile
@@ -113,7 +113,7 @@ def _load_inputs(apartment: Path, data_root: Path | None):
 
 def _find_template(root: Path, template_id: str | None = None) -> Path | None:
     """The fillable PDF for this application's Selbstauskunft. Only forms/ is
-    searched — never applications/ or output/, which hold filled forms."""
+    searched — never applications/, which holds filled forms and packages."""
     if template_id and template_id != DEFAULT_TEMPLATE_ID:
         found = find_form_file(root, f"{template_id}.pdf")
         if found:
@@ -170,7 +170,7 @@ def init(
             mk(base / cat)
         for slug in slugs:
             mk(base / "payslips" / slug)
-    for d in (forms_dir(root), root / APPLICATIONS, output_dir(root)):
+    for d in (forms_dir(root), root / APPLICATIONS):
         mk(d)
 
     prof = profile_path(root)
@@ -224,7 +224,7 @@ def validate(
         raise typer.Exit(2)
     manifest = build_manifest(apt, root, profile, payslip_count=payslips)
     template = _find_template(root, apt.selbstauskunft_template)
-    output = output_dir(root) / apt.application_id / apt.output_filename
+    output = package_dir(apartment) / apt.output_filename
 
     result = validate_all(profile, apt, manifest, mapping, template, output)
     try:
@@ -277,7 +277,7 @@ def create(
         raise typer.Exit(2)
     manifest = build_manifest(apt, root, profile, payslip_count=payslips)
     template = _find_template(root, apt.selbstauskunft_template)
-    output = output_dir(root) / apt.application_id / apt.output_filename
+    output = package_dir(apartment) / apt.output_filename
 
     result = validate_all(profile, apt, manifest, mapping, template, output)
     try:

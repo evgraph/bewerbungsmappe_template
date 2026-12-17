@@ -10,8 +10,10 @@
         my/forms/                          ImmoScout PDF (selbstauskunft.pdf) and
                                            landlord forms you add: <id>.fields.yaml,
                                            <id>.mapping.yaml, built <id>.pdf
-        my/applications/<date_slug>/apartment.yaml
-        my/output/<application_id>/        generated packages
+        my/applications/<date_slug>/       one folder per flat:
+            apartment.yaml                 the flat's facts (you write it)
+            exposé, landlord forms, signed forms (you collect them)
+            package/                       what `create` generates — never edit
 
 ``my/`` is the default data root. It can live elsewhere: pass ``--data-root``,
 set ``BEWERBUNGSMAPPE_DATA_ROOT`` or ``data_root:`` in
@@ -35,7 +37,7 @@ DOCUMENTS = "documents"
 ORIGINALS = "_originals"
 FORMS = "forms"
 APPLICATIONS = "applications"
-OUTPUT = "output"
+PACKAGE = "package"                                  # per application folder
 DEFAULT_SELBSTAUSKUNFT_PDF = "selbstauskunft.pdf"   # the ImmoScout24 form, in my/forms/
 
 # Document categories (folders under documents/ and documents/_originals/)
@@ -66,8 +68,9 @@ def forms_dir(root: Path) -> Path:
     return root / FORMS
 
 
-def output_dir(root: Path) -> Path:
-    return root / OUTPUT
+def package_dir(apartment_yaml: Path) -> Path:
+    """Where `create` writes a flat's package: next to its apartment.yaml."""
+    return Path(apartment_yaml).resolve().parent / PACKAGE
 
 
 def form_search_dirs(root: Path | None) -> list[Path]:

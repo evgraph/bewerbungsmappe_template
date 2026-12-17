@@ -22,7 +22,7 @@ def test_init_creates_layout_and_never_overwrites(tmp_path):
         assert (root / "documents" / "_originals" / cat).is_dir()
     assert (root / "documents" / "payslips" / "erika").is_dir()
     assert (root / "documents" / "_originals" / "payslips" / "max").is_dir()
-    for d in ("forms", "applications", "output"):
+    for d in ("forms", "applications"):
         assert (root / d).is_dir()
     prof = yaml.safe_load((root / "profile.yaml").read_text())
     assert prof["tenants"]["t1"]["payslip_dir"] == "erika"
@@ -37,14 +37,14 @@ def test_init_creates_layout_and_never_overwrites(tmp_path):
 
 
 def test_template_only_from_forms(tmp_path):
-    """A filled Selbstauskunft in applications/ or output/ is never the template."""
+    """A filled Selbstauskunft or a package in applications/ is never the template."""
     from tests.conftest import _blank_pdf
 
     root = tmp_path / "my"
-    for d in ("applications/x", "output/x", "forms"):
+    for d in ("applications/x/package", "forms"):
         (root / d).mkdir(parents=True)
     _blank_pdf(root / "applications" / "x" / "Selbstauskunft_ausgefuellt.pdf")
-    _blank_pdf(root / "output" / "x" / "Selbstauskunft_filled.pdf")
+    _blank_pdf(root / "applications" / "x" / "package" / "Selbstauskunft_filled.pdf")
     assert _find_template(root) is None
     _blank_pdf(root / "forms" / "selbstauskunft.pdf")
     assert _find_template(root) == root / "forms" / "selbstauskunft.pdf"

@@ -60,7 +60,7 @@ Any folder whose name contains "original" is excluded from package building.
    --overwrite` for any application still to be sent, then
    `tool/scripts/check_package.py`. To audit old packages:
    ```bash
-   for f in my/output/*/*.pdf; do .venv/bin/python tool/scripts/check_package.py "$f" | tail -1; done
+   for f in my/applications/*/package/*.pdf; do .venv/bin/python tool/scripts/check_package.py "$f" | tail -1; done
    ```
 
 Verify only (e.g. after adding files by hand):
